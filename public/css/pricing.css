@@ -220,6 +220,20 @@
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent), 0 0 32px rgba(44, 203, 255, 0.25);
 }
+/* Two pulses of the glow once the page has scrolled to the picked card */
+.tier.is-picked.just-arrived {
+  animation: tier-arrive 0.9s ease-in-out 0.5s 2;
+}
+@keyframes tier-arrive {
+  50% {
+    box-shadow: 0 0 0 2px var(--accent-2), 0 0 60px rgba(44, 203, 255, 0.55);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tier.is-picked.just-arrived {
+    animation: none;
+  }
+}
 .tier figure {
   margin: 0;
   position: relative;
@@ -309,6 +323,17 @@
 @media (max-width: 860px) {
   .tier.wide {
     grid-template-columns: 1fr;
+  }
+}
+/* On phones the side-by-side before/after photos get square so they stay readable */
+@media (max-width: 560px) {
+  .tier .before-after img {
+    aspect-ratio: 1;
+    height: auto;
+  }
+  .before-after figcaption {
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
   }
 }
 

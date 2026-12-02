@@ -126,6 +126,20 @@
       badge.className = 'tier-badge';
       badge.textContent = 'Your selection';
       card.querySelector('.tier-body').prepend(badge);
+
+      // Glide down to the service they picked, after a moment to see the
+      // greeting. Skipped when the URL already points somewhere (#send).
+      if (!location.hash) {
+        var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(
+          function () {
+            var tall = card.offsetHeight > window.innerHeight * 0.8;
+            card.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: tall ? 'start' : 'center' });
+            card.classList.add('just-arrived');
+          },
+          calm ? 0 : 600
+        );
+      }
     }
 
     fill(sendForm, request);
