@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Services &amp; Pricing | Gils Customs</title>
+  <meta name="description" content="Gils Customs services and pricing: headlight, tail light and fog light retrofits and redesigns, how build fees and parts work, and what the terms mean.">
+  <meta name="theme-color" content="#07090d">
+  <link rel="icon" href="/img/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/pricing.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main">
+      <a class="brand" href="/" aria-label="Gils Customs home"><img src="/img/logo.webp" alt="Gils Customs" width="114" height="54"></a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/service">Services</a></li>
+        <li><a href="/faq">FAQ</a></li>
+        <li><a class="btn btn-primary" href="/contact-us">Start a build</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" data-pricing-page>
+    <div class="container page-title" style="text-align:left;padding-bottom:0">
+      <span class="eyebrow">Services &amp; pricing</span>
+      <h1>What your build will cost</h1>
+      <p class="lead" style="margin-inline:0">Every build is priced the same way: a build fee for the design and labor, plus parts at cost. Here's a straight breakdown so you know what to expect before we talk.</p>
+
+      <div class="review" id="review" hidden>
+        <div>
+          <h2>Hey <span id="review-name">there</span>, here's your request</h2>
+          <p><span class="review-pick" id="review-service"></span> &middot; <span id="review-vehicle"></span></p>
+          <p class="review-fee" id="review-fee"></p>
+        </div>
+        <div class="review-actions">
+          <a class="btn btn-primary" href="#send">Review &amp; send</a>
+          <a class="btn btn-ghost" href="/contact-us#edit" id="review-edit">Edit request</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- How pricing works -->
+    <section style="padding-top:3.5rem">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">How pricing works</span>
+          <h2>Labor plus parts at cost. No markup, no surprises.</h2>
+        </div>
+        <div class="how-grid">
+          <div class="feature">
+            <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+            <h3>Build fee</h3>
+            <p>My labor to design and assemble your lights. Design covers things like custom PCBs, shrouds, or complete light assemblies on fully custom builds.</p>
+          </div>
+          <div class="feature">
+            <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg></div>
+            <h3>Parts at cost</h3>
+            <p>Projectors, LEDs, controllers and materials, billed at exactly what I pay once your build is specced out.</p>
+          </div>
+          <div class="feature">
+            <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="8" cy="12" r="2.5"/></svg></div>
+            <h3>Housings not included</h3>
+            <p>Send me your own housings, or I can source a set for you, new or used depending on the age of your car.</p>
+          </div>
+          <div class="feature">
+            <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+            <h3>Venmo or PayPal</h3>
+            <p>Payments are sent directly through Venmo or PayPal. Payment plans are available. Just ask.</p>
+          </div>
+        </div>
+        <ol class="pay-steps">
+          <li><div><strong>Build fee up front.</strong> <span>Paid as your deposit to book your build and show you're ready to move forward. Refundable until work begins; non-refundable after that.</span></div></li>
+          <li><div><strong>Parts when your build begins.</strong> <span>Paid once your build starts and parts are ready to order. Non-refundable once ordered.</span></div></li>
+          <li><div><strong>Build, updates, ship.</strong> <span>You get progress updates along the way, then final photos and a walkthrough video before it ships.</span></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Retrofit or redesign -->
+    <section class="section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Know what you're asking for</span>
+          <h2>Retrofit or redesign?</h2>
+          <p class="lead">This is the biggest factor in what a build costs.</p>
+        </div>
+        <div class="compare">
+          <div>
+            <span class="tag">Mostly assembly</span>
+            <h3>Retrofit</h3>
+            <p>Keeps your light's factory look and upgrades what's inside: projectors, LEDs, halos, sequential signals. There's minimal design work; most of the time goes into careful assembly.</p>
+          </div>
+          <div>
+            <span class="tag">Design from scratch</span>
+            <h3>Redesign</h3>
+            <p>A completely new look. New shapes, light pipes, shrouds and electronics are designed, prototyped and built for your car. That design time is where the cost comes from.</p>
+          </div>
+        </div>
+        <div class="callout">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg>
+          <div>
+            <h3>Bringing an AI render?</h3>
+            <p>About 9 times out of 10, an AI-rendered headlight is a full redesign. Renders invent shapes and parts that don't exist yet, and every one of them has to be designed, 3D modeled, made and wired by hand. If the render only adds projectors to your stock lights, it may be a retrofit. Send it over and I'll tell you which.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tiers -->
+    <section>
+      <div class="container">
+        <div class="tier-group">
+          <h2>Headlights</h2>
+          <div class="tiers">
+            <article class="tier" data-tier="hl-retrofit" id="hl-retrofit">
+              <figure><img src="/img/tiers/projector.webp" alt="A projector headlight" loading="lazy" width="800" height="532"></figure>
+              <div class="tier-body">
+                <h3>Headlight retrofit</h3>
+                <p>Sharper, brighter light in your factory housing. I fit projectors into your stock reflector housing and finish them with a shroud.</p>
+                <ul><li>Projector(s) fitted and aimed</li><li>Shroud to finish the look</li><li>Resealed and tested</li></ul>
+                <div class="price"><span>From</span><strong>$1,250</strong><span>build fee + parts at cost</span></div>
+              </div>
+            </article>
+            <article class="tier" data-tier="hl-plus" id="hl-plus">
+              <figure><img src="/img/tiers/halo.webp" alt="Headlights with glowing halo rings" loading="lazy" width="800" height="534"></figure>
+              <div class="tier-body">
+                <h3>Headlight retrofit + halos or sequential</h3>
+                <p>Everything in the projector retrofit, plus one of these:</p>
+                <ul><li>A custom shroud with built-in halos, in RGBW or white/amber</li><li>Or no halo, and your factory DRL section becomes a sequential turn signal and DRL</li></ul>
+                <div class="price"><span>From</span><strong>$1,350</strong><span>build fee + parts at cost</span></div>
+              </div>
+            </article>
+            <article class="tier wide" data-tier="hl-redesign" id="hl-redesign">
+              <div class="before-after">
+                <figure><img src="/img/tiers/mk4-before.webp" alt="A VW Golf MK4 with factory headlights" loading="lazy" width="800" height="534"><figcaption>Before: factory MK4</figcaption></figure>
+                <figure><img src="/img/tiers/mk4-after.webp" alt="Gils Customs redesigned MK4 headlight with four DRL bars and a crescent" loading="lazy" width="800" height="404"><figcaption>After: my MK4 redesign</figcaption></figure>
+              </div>
+              <div class="tier-body">
+                <h3>Headlight redesign</h3>
+                <p>A complete overhaul of the look. My own MK4 Golf headlights are a good example: the factory reflectors became a new layout with four DRL bars, a crescent wrapped around the projector, and electronics designed from scratch.</p>
+                <ul><li>Your lights measured or 3D scanned, and the new look designed in CAD</li><li>Custom PCBs, light pipes and shrouds designed and made</li><li>Projectors fitted with an adjustment system</li><li>Prototyped, sealed and tested before it ships</li></ul>
+                <div class="price"><span>From</span><strong>$3,000</strong><span>build fee + parts at cost</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="tier-group">
+          <h2>Tail lights</h2>
+          <div class="tiers">
+            <article class="tier" data-tier="tl-retrofit" id="tl-retrofit">
+              <figure><img src="/img/tiers/tail-led.webp" alt="An LED tail light" loading="lazy" width="800" height="500"></figure>
+              <div class="tier-body">
+                <h3>Tail light retrofit (OEM+)</h3>
+                <p>LEDs installed behind your factory lens, with the option of sequential turn signals. From the outside it still looks factory, but it lights up like a modern car.</p>
+                <div class="price"><span>From</span><strong>$750</strong><span>build fee + parts at cost</span></div>
+              </div>
+            </article>
+            <article class="tier" data-tier="tl-redesign" id="tl-redesign">
+              <figure><img src="/img/tiers/tail-redesign.webp" alt="A custom red LED tail light board being tested" loading="lazy" width="600" height="741" style="object-position:center 70%"><figcaption>My custom tail light board</figcaption></figure>
+              <div class="tier-body">
+                <h3>Tail light redesign</h3>
+                <p>Don't like how they look? I'll redesign them with new interior parts, plus options like swapping a red lens for clear. Tail lights have no moving parts, so there's no aiming system to design, which keeps the cost well below a headlight redesign.</p>
+                <div class="price"><span>From</span><strong>$1,250</strong><span>build fee + parts at cost</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="tier-group">
+          <h2>Fog lights</h2>
+          <div class="tiers">
+            <article class="tier" data-tier="fog-retrofit" id="fog-retrofit">
+              <figure><img src="/img/tiers/fog.webp" alt="A car with its fog lights on" loading="lazy" width="800" height="500"></figure>
+              <div class="tier-body">
+                <h3>Fog light retrofit</h3>
+                <p>Projector fog lights fitted into your existing fog light housings, for a sharper, cleaner beam.</p>
+                <div class="price"><span>From</span><strong>$500</strong><span>build fee + parts at cost</span></div>
+              </div>
+            </article>
+            <article class="tier" data-tier="fog-custom" id="fog-custom">
+              <figure><img src="/img/tiers/fog-custom.webp" alt="Custom LED circuit boards being assembled" loading="lazy" width="600" height="741" style="object-position:center 70%"><figcaption>Custom electronics</figcaption></figure>
+              <div class="tier-body">
+                <h3>Fog light redesign</h3>
+                <p>Fog lights redesigned to the look you want, or built from scratch for a car that never had fog lights.</p>
+                <div class="price"><span>From</span><strong>$1,000</strong><span>build fee + parts at cost</span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="tier-group">
+          <h2>Something else? <small>Custom quote</small></h2>
+          <div class="tiers single">
+            <article class="tier" data-tier="other" id="other">
+              <div class="tier-body">
+                <h3>Custom PCBs, full lighting systems, motorcycles &amp; ATVs</h3>
+                <p>Anything that doesn't fit the options above gets a custom quote, built the same way: a build fee for design and assembly, plus parts at cost.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+        <p class="fineprint">Build fees are starting points. Your final quote is confirmed once your build is specced out.</p>
+      </div>
+    </section>
+
+    <!-- Terminology -->
+    <section class="section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Terminology</span>
+          <h2>What the terms mean</h2>
+        </div>
+        <dl class="terms">
+          <div><dt>Build fee</dt><dd>My labor to design and assemble your lights. Paid up front as your deposit; non-refundable once work begins.</dd></div>
+          <div><dt>Design</dt><dd>Creating the parts your build needs: custom PCBs, shrouds, or complete light assemblies on fully custom builds.</dd></div>
+          <div><dt>Parts at cost</dt><dd>Everything that goes into your lights, billed at exactly what I pay. Paid once your build begins and parts are ordered.</dd></div>
+          <div><dt>Housing</dt><dd>The light's outer shell and lens. Not included in any price: supply your own, or I can source one.</dd></div>
+          <div><dt>Retrofit</dt><dd>Upgrading the inside of your factory light while keeping its look. Minimal design, mostly assembly.</dd></div>
+          <div><dt>Redesign</dt><dd>A completely new look, with new parts designed from scratch. Most AI renders fall here.</dd></div>
+          <div><dt>Projector</dt><dd>A lens-based light module that throws a sharp, focused beam with a clean cutoff, unlike a factory reflector.</dd></div>
+          <div><dt>Shroud</dt><dd>The cover that surrounds a projector inside the housing, giving it a finished, factory-quality look.</dd></div>
+          <div><dt>Halo</dt><dd>A glowing ring around the projector, also called angel eyes. Available in RGBW or white/amber.</dd></div>
+          <div><dt>DRL</dt><dd>Daytime running light: the signature light that stays on whenever the car is running.</dd></div>
+          <div><dt>Sequential turn signal</dt><dd>A turn signal that sweeps across in sequence instead of blinking all at once.</dd></div>
+          <div><dt>OEM+</dt><dd>Looks like it could have come from the factory, just better.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Final step -->
+    <section id="send" style="scroll-margin-top:90px">
+      <div class="container send-wrap">
+        <div id="send-panel">
+          <div class="section-head center">
+            <span class="eyebrow">Ready to start?</span>
+            <h2>Send your request</h2>
+            <p class="lead" id="send-intro">Tell me about your build and I'll get back to you with ideas, options and a quote.</p>
+          </div>
+          <form class="form-card" id="send-form" action="/api/contact" method="post" enctype="multipart/form-data" data-contact-form>
+            <input type="hidden" name="source" value="Pricing page">
+            <input type="hidden" name="started_at" value="">
+            <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="p-name">Name <span class="req">*</span></label>
+                <input id="p-name" name="name" type="text" required maxlength="100" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="p-email">Email <span class="req">*</span></label>
+                <input id="p-email" name="email" type="email" required maxlength="200" autocomplete="email">
+              </div>
+              <div class="field">
+                <label for="p-year">Vehicle year <span class="req">*</span></label>
+                <input id="p-year" name="year" type="text" inputmode="numeric" required maxlength="4" pattern="(19|20)[0-9]{2}" title="Enter the 4-digit year, like 2015" placeholder="e.g. 2015">
+              </div>
+              <div class="field">
+                <label for="p-vehicle">Make &amp; model</label>
+                <input id="p-vehicle" name="vehicle" type="text" maxlength="150" placeholder="e.g. Ford F-150">
+              </div>
+              <div class="field">
+                <label for="p-phone">Phone</label>
+                <input id="p-phone" name="phone" type="tel" maxlength="40" autocomplete="tel">
+              </div>
+              <div class="field">
+                <label for="p-service">What are you looking for? <span class="req">*</span></label>
+                <select id="p-service" name="service" required>
+                  <option value="">Choose one</option>
+                  <optgroup label="Headlights">
+                    <option value="hl-retrofit">Headlight retrofit</option>
+                    <option value="hl-plus">Headlight retrofit + halos or sequential</option>
+                    <option value="hl-redesign">Headlight redesign</option>
+                  </optgroup>
+                  <optgroup label="Tail lights">
+                    <option value="tl-retrofit">Tail light retrofit (OEM+)</option>
+                    <option value="tl-redesign">Tail light redesign</option>
+                  </optgroup>
+                  <optgroup label="Fog lights">
+                    <option value="fog-retrofit">Fog light retrofit</option>
+                    <option value="fog-custom">Fog light redesign</option>
+                  </optgroup>
+                  <optgroup label="Other">
+                    <option value="other">Something else (PCBs, full systems, motorcycle/ATV)</option>
+                    <option value="unsure">Not sure yet</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="p-heard">How did you hear about us?</label>
+                <select id="p-heard" name="heard">
+                  <option value="">Choose one</option>
+                  <option>Instagram</option>
+                  <option>YouTube</option>
+                  <option>TikTok</option>
+                  <option>Google / search</option>
+                  <option>Friend or referral</option>
+                  <option>Car show or meet</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="p-message">Tell me about your project <span class="req">*</span></label>
+                <textarea id="p-message" name="message" required maxlength="5000" placeholder="What look are you going for? Any features or deadlines?"></textarea>
+              </div>
+              <div class="field full">
+                <label for="p-photos">Photos (optional)</label>
+                <input id="p-photos" name="photos" type="file" accept="image/*" multiple>
+                <p class="hint">Up to 4 images, 8 MB each. Your current lights, or the render or inspiration you're going for.</p>
+              </div>
+            </div>
+            <label class="ack" for="p-ack">
+              <input id="p-ack" name="ack" type="checkbox" value="yes" required>
+              <span>I've read the pricing above. I understand this build <strong id="ack-fee">starts at the build fee shown</strong>, plus parts at cost, and that housings aren't included.</span>
+            </label>
+            <div class="cf-turnstile" data-sitekey="__TURNSTILE_SITE_KEY__"></div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Send my request</button>
+              <button class="btn btn-ghost" type="button" id="not-now">Not right now</button>
+              <p class="form-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+
+        <div class="form-card done-panel" id="sent-panel" hidden>
+          <span class="eyebrow">Request sent</span>
+          <h2>Thanks! I'll be in touch soon.</h2>
+          <p>I've got your request and will get back to you, usually within a day or two, with next steps and a quote.</p>
+        </div>
+
+        <div class="form-card done-panel" id="cancel-panel" hidden>
+          <span class="eyebrow">No problem</span>
+          <h2>Your request wasn't sent.</h2>
+          <p>What you entered has been cleared. Whenever you're ready, you can come back to this page or reach out on Instagram <a href="https://www.instagram.com/gilscustoms/" target="_blank" rel="noopener">@gilscustoms</a>.</p>
+          <div class="hero-ctas" style="justify-content:center;margin-top:1.5rem">
+            <a class="btn btn-ghost" href="/">Back to home</a>
+            <a class="btn btn-ghost" href="/service">See my work</a>
+          </div>
+        </div>
+
+        <p class="fineprint">Reference photos (CC BY 2.0 / CC BY-SA 2.0, via Flickr): <a href="https://www.flickr.com/photos/76929828@N00/6870475248" target="_blank" rel="noopener">MK4 GTI</a> by The Pug Father; <a href="https://www.flickr.com/photos/22473198@N00/6615640465" target="_blank" rel="noopener">projector</a> by HighTechDad; <a href="https://www.flickr.com/photos/10426830@N08/52483021233" target="_blank" rel="noopener">halo headlights</a> by Tydence; <a href="https://www.flickr.com/photos/24802751@N06/8850114634" target="_blank" rel="noopener">fog lights</a> by jtjdt; <a href="https://www.flickr.com/photos/9743187@N05/5607730445" target="_blank" rel="noopener">LED tail light</a> by raniel diaz.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="/img/logo.webp" alt="Gils Customs" width="148" height="70" loading="lazy">
+          <p>Custom automotive, motorcycle and ATV lighting. Designed and built to order, shipped nationwide.</p>
+        </div>
+        <div>
+          <h4>Pages</h4>
+          <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/service">Services</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/contact-us">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="mailto:david@gilscustoms.com">david@gilscustoms.com</a></li>
+            <li><a href="https://www.instagram.com/gilscustoms/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.youtube.com/@GilsCustoms" target="_blank" rel="noopener">YouTube</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; <span data-year>2026</span> Gils Customs. All rights reserved.</span>
+        <span>Custom headlights &middot; taillights &middot; lighting electronics</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js" defer></script>
+  <script src="/js/pricing.js" defer></script>
+</body>
+</html>

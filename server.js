@@ -36,6 +36,20 @@ const RATE_LIMIT_MAX = 5;
 // Bots tend to submit instantly; people take at least a few seconds.
 const MIN_FILL_TIME_MS = 3000;
 
+// What visitors can pick in "What are you looking for?". Keys match the form
+// options and public/js/pricing.js; fee is the starting build fee shown.
+const SERVICES = {
+  'hl-retrofit': { name: 'Headlight retrofit', fee: 1250 },
+  'hl-plus': { name: 'Headlight retrofit + halos or sequential', fee: 1350 },
+  'hl-redesign': { name: 'Headlight redesign', fee: 3000 },
+  'tl-retrofit': { name: 'Tail light retrofit (OEM+)', fee: 750 },
+  'tl-redesign': { name: 'Tail light redesign', fee: 1250 },
+  'fog-retrofit': { name: 'Fog light retrofit', fee: 500 },
+  'fog-custom': { name: 'Fog light redesign', fee: 1000 },
+  other: { name: 'Something else (custom quote)', fee: 0 },
+  unsure: { name: 'Not sure yet', fee: 0 },
+};
+
 const FIELD_LIMITS = {
   name: 100,
   email: 200,
@@ -216,6 +230,11 @@ app.post('/api/contact', (req, res) => {
       return reply(req, res, 400, "Please enter your vehicle's year (4 digits, like 2015).");
     }
     if (!f.message) return reply(req, res, 400, 'Please tell us a little about your project.');
+    const service = SERVICES[f.service];
+    if (!service) return reply(req, res, 400, "Please choose what you're looking for.");
+    if (body.ack !== 'yes') {
+      return reply(req, res, 400, "Please confirm you've read the pricing before sending.");
+    }
 
     const problem = await turnstileProblem(body['cf-turnstile-response'], ip);
     if (problem) {
@@ -254,12 +273,16 @@ app.post('/api/contact', (req, res) => {
     }
 
     const vehicle = [f.year, f.vehicle].filter(Boolean).join(' ');
+    const lookingFor = service.fee
+      ? `${service.name} (build fee from $${service.fee.toLocaleString('en-US')})`
+      : service.name;
     const rows = [
       ['Name', f.name],
       ['Email', f.email],
       ['Phone', f.phone],
       ['Vehicle', vehicle],
-      ['Interested in', f.service],
+      ['Looking for', lookingFor],
+      ['Pricing confirmed', 'Yes, saw the pricing page and checked the box'],
       ['Heard about us', f.heard],
       ['Sent from', f.source],
     ].filter(([, v]) => v);
@@ -281,7 +304,7 @@ app.post('/api/contact', (req, res) => {
         from: { name: 'Gils Customs Website', address: MAIL_FROM },
         to: MAIL_TO,
         replyTo: { name: f.name, address: f.email },
-        subject: `New build inquiry from ${f.name} (${vehicle})`,
+        subject: `New build inquiry: ${service.name}, ${vehicle} (${f.name})`,
         text,
         html,
         attachments: photos,
@@ -330,7 +353,7 @@ app.get(['/category/shop', '/shop'], (req, res) => res.redirect(302, '/service')
 // Pages are read once at startup and their CSS/JS links get a content hash
 // (?v=...), so those files can be cached for a year while a deploy (which
 // restarts the service) still shows changes right away.
-const VERSIONED_ASSETS = ['css/style.css', 'js/main.js'];
+const VERSIONED_ASSETS = ['css/style.css', 'css/pricing.css', 'js/main.js', 'js/pricing.js'];
 const assetHash = crypto.createHash('sha256');
 for (const asset of VERSIONED_ASSETS) assetHash.update(fs.readFileSync(path.join(PUBLIC_DIR, asset)));
 const ASSET_VERSION = assetHash.digest('hex').slice(0, 10);
@@ -359,6 +382,9 @@ function sendPage(res, name, status = 200) {
     .send(pages.get(name));
 }
 
+// The contact forms post here only when JavaScript is off. Their details
+// can't be carried over without it, so open the form on /pricing instead.
+app.post('/pricing', (req, res) => res.redirect(303, '/pricing#send'));
 app.get(/^\/(.+)\.html$/, (req, res) => res.redirect(301, req.params[0] === 'index' ? '/' : `/${req.params[0]}`));
 app.get('/', (req, res) => sendPage(res, 'index'));
 app.get('/:page', (req, res, next) => {

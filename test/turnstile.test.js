@@ -70,7 +70,7 @@ after(() => {
 // Each call uses its own visitor IP so the rate limit doesn't interfere.
 function post(extra, headers = {}) {
   const fd = new FormData();
-  const fields = { name: 'Test', email: 'test@example.com', year: '2015', message: 'Hello', started_at: '0', ...extra };
+  const fields = { name: 'Test', email: 'test@example.com', year: '2015', service: 'hl-retrofit', ack: 'yes', message: 'Hello', started_at: '0', ...extra };
   for (const [k, v] of Object.entries(fields)) fd.append(k, v);
   return fetch(`${base}/api/contact`, {
     method: 'POST',
@@ -84,11 +84,12 @@ function saved() {
   return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
 }
 
-test('both forms carry the built-in Gils Customs site key', async () => {
-  for (const page of ['/', '/contact-us']) {
-    const html = await (await fetch(base + page)).text();
-    assert.match(html, /<div class="cf-turnstile" data-sitekey="0x4AAAAAAFtIJ4PiRVSJ107w"><\/div>/, page);
-    assert.doesNotMatch(html, /__TURNSTILE_SITE_KEY__|test-secret/, page);
+test('the send form on /pricing carries the built-in Gils Customs site key', async () => {
+  const html = await (await fetch(`${base}/pricing`)).text();
+  assert.match(html, /<div class="cf-turnstile" data-sitekey="0x4AAAAAAFtIJ4PiRVSJ107w"><\/div>/);
+  for (const page of ['/', '/contact-us', '/pricing']) {
+    const h = await (await fetch(base + page)).text();
+    assert.doesNotMatch(h, /__TURNSTILE_SITE_KEY__|test-secret/, page);
   }
 });
 

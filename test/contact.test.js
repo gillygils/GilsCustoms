@@ -46,6 +46,8 @@ const valid = {
   email: 'test@example.com',
   year: '2015',
   vehicle: 'Ford F-150',
+  service: 'tl-retrofit',
+  ack: 'yes',
   message: 'I want sequential turn signals.',
   started_at: '0',
 };
@@ -57,7 +59,7 @@ function submissions() {
 }
 
 test('serves the main pages', async () => {
-  for (const p of ['/', '/service', '/faq', '/contact-us', '/thanks']) {
+  for (const p of ['/', '/service', '/faq', '/contact-us', '/pricing', '/thanks']) {
     const res = await fetch(base + p);
     assert.strictEqual(res.status, 200, p);
   }
@@ -105,6 +107,39 @@ test('requires a sensible vehicle year', async () => {
   const { year, ...noYear } = valid;
   assert.strictEqual((await post(noYear, '10.0.0.8')).status, 400);
   assert.strictEqual((await post({ ...valid, year: '1967' }, '10.0.0.8')).status, 200);
+});
+
+test('requires a known service and the pricing checkbox', async () => {
+  let res = await post({ ...valid, service: '' }, '10.0.2.1');
+  assert.strictEqual(res.status, 400);
+  assert.match((await res.json()).message, /looking for/);
+  res = await post({ ...valid, service: 'Custom headlight build' }, '10.0.2.2');
+  assert.strictEqual(res.status, 400, 'old free-text values are rejected');
+  const { ack, ...noAck } = valid;
+  res = await post(noAck, '10.0.2.3');
+  assert.strictEqual(res.status, 400);
+  assert.match((await res.json()).message, /pricing/);
+  res = await post({ ...valid, service: 'hl-redesign' }, '10.0.2.4');
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(submissions().at(-1).service, 'hl-redesign');
+});
+
+test('contact forms continue to /pricing, which holds the real send form', async () => {
+  for (const page of ['/', '/contact-us']) {
+    const html = await (await fetch(base + page)).text();
+    assert.match(html, /<form class="form-card" action="\/pricing" method="post" data-request-form>/, page);
+    assert.match(html, /<select id="[ch]-service" name="service" required data-service-select/, page);
+    assert.match(html, /\/js\/pricing\.js\?v=[0-9a-f]{10}"/, page);
+  }
+  const pricing = await (await fetch(`${base}/pricing`)).text();
+  assert.match(pricing, /<form class="form-card" id="send-form" action="\/api\/contact"[^>]*data-contact-form>/);
+  assert.match(pricing, /name="ack" type="checkbox" value="yes" required/);
+  for (const tier of ['hl-retrofit', 'hl-plus', 'hl-redesign', 'tl-retrofit', 'tl-redesign', 'fog-retrofit', 'fog-custom']) {
+    assert.match(pricing, new RegExp(`data-tier="${tier}"`), tier);
+  }
+  const noJs = await fetch(`${base}/pricing`, { method: 'POST', redirect: 'manual' });
+  assert.strictEqual(noJs.status, 303);
+  assert.strictEqual(noJs.headers.get('location'), '/pricing#send');
 });
 
 test('silently drops honeypot and too-fast submissions', async () => {

@@ -11,6 +11,7 @@
   <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/pricing.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -72,10 +73,8 @@
           </ul>
         </aside>
 
-        <form class="form-card" action="/api/contact" method="post" enctype="multipart/form-data" data-contact-form>
+        <form class="form-card" action="/pricing" method="post" data-request-form>
           <input type="hidden" name="source" value="Contact page">
-          <input type="hidden" name="started_at" value="">
-          <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
           <div class="form-grid">
             <div class="field">
               <label for="c-name">Name <span class="req">*</span></label>
@@ -98,18 +97,28 @@
               <input id="c-phone" name="phone" type="tel" maxlength="40" autocomplete="tel">
             </div>
             <div class="field">
-              <label for="c-service">What are you interested in?</label>
-              <select id="c-service" name="service">
+              <label for="c-service">What are you looking for? <span class="req">*</span></label>
+              <select id="c-service" name="service" required data-service-select aria-describedby="c-service-hint">
                 <option value="">Choose one</option>
-                <option>Custom headlight build</option>
-                <option>Custom taillight build</option>
-                <option>Projector retrofit</option>
-                <option>RGB / sequential / DRL upgrade</option>
-                <option>Custom PCB design</option>
-                <option>Complete lighting system</option>
-                <option>Motorcycle / ATV lighting</option>
-                <option>Something else</option>
+                <optgroup label="Headlights">
+                  <option value="hl-retrofit">Headlight retrofit</option>
+                  <option value="hl-plus">Headlight retrofit + halos or sequential</option>
+                  <option value="hl-redesign">Headlight redesign</option>
+                </optgroup>
+                <optgroup label="Tail lights">
+                  <option value="tl-retrofit">Tail light retrofit (OEM+)</option>
+                  <option value="tl-redesign">Tail light redesign</option>
+                </optgroup>
+                <optgroup label="Fog lights">
+                  <option value="fog-retrofit">Fog light retrofit</option>
+                  <option value="fog-custom">Fog light redesign</option>
+                </optgroup>
+                <optgroup label="Other">
+                  <option value="other">Something else (PCBs, full systems, motorcycle/ATV)</option>
+                  <option value="unsure">Not sure yet</option>
+                </optgroup>
               </select>
+              <p class="price-hint" id="c-service-hint" hidden></p>
             </div>
             <div class="field full">
               <label for="c-heard">How did you hear about us?</label>
@@ -128,16 +137,10 @@
               <label for="c-message">Tell me about your project <span class="req">*</span></label>
               <textarea id="c-message" name="message" required maxlength="5000" placeholder="What look are you going for? Any features or deadlines?"></textarea>
             </div>
-            <div class="field full">
-              <label for="c-photos">Photos (optional)</label>
-              <input id="c-photos" name="photos" type="file" accept="image/*" multiple>
-              <p class="hint">Up to 4 images, 8 MB each. Your current lights or inspiration pics are both great.</p>
-            </div>
           </div>
-          <div class="cf-turnstile" data-sitekey="__TURNSTILE_SITE_KEY__"></div>
           <div class="form-actions">
-            <button class="btn btn-primary" type="submit">Send message</button>
-            <p class="form-status" role="status" aria-live="polite"></p>
+            <button class="btn btn-primary" type="submit">Continue &rarr;</button>
+            <p class="hint" style="margin:0">Next: see pricing for your build, then send.</p>
           </div>
         </form>
       </div>
@@ -177,5 +180,6 @@
   </footer>
 
   <script src="/js/main.js" defer></script>
+  <script src="/js/pricing.js" defer></script>
 </body>
 </html>

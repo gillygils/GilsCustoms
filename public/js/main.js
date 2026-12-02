@@ -128,6 +128,7 @@
             form.reset();
             if (started) started.value = String(Date.now());
             show("Thanks! Your message was sent. I'll get back to you soon.", true);
+            form.dispatchEvent(new CustomEvent('contact:sent', { bubbles: true }));
           } else {
             show(r.data.message || 'Something went wrong. Please try again.', false);
           }

@@ -40,7 +40,13 @@ Without SMTP settings, form messages are saved to `data/submissions.jsonl` and p
 
 ## Editing content
 
-- **Text:** edit the HTML files in `public/` directly. The header and footer are repeated in each page, so a nav or footer change needs to be made in all six HTML files.
+- **Text:** edit the HTML files in `public/` directly. The header and footer are repeated in each page, so a nav or footer change needs to be made in all seven HTML files.
+- **Services and prices:** the pricing page is `public/pricing.html` (not in the menu; the contact forms lead to it). A price or service name appears in three places, so change all three together:
+  1. the card in `public/pricing.html` (its `<div class="price">`),
+  2. `TIERS` at the top of `public/js/pricing.js` (the hint under the dropdown, the "your request" banner and the checkbox),
+  3. `SERVICES` near the top of `server.js` (what your emails say).
+
+  Dropdown option names are in `public/index.html`, `public/contact-us.html` and `public/pricing.html`.
 - **FAQ:** each question is a `<details class="faq-item">` block inside its category in `public/faq.html`. Copy one to add a question. The search picks it up automatically.
 - **Photos:** drop new images in `public/img/` and update the `src` in the HTML. Use WebP and size them to about twice how wide they're shown, for example:
 
@@ -189,4 +195,5 @@ Leave **Rocket Loader** off: it rewrites how scripts load and can break the intr
 
 - Logo, banner and workshop photos: Gils Customs (frames from the [@GilsCustoms](https://www.youtube.com/@GilsCustoms) YouTube channel).
 - Car photos (`hero-car.webp`, `headlights-glow.webp`, `headlight-closeup.webp`, `truck-taillight.webp`): the free stock images already used on the previous Wix site. Replace them with photos of your own builds whenever you have them.
+- Reference photos on the pricing page (via Flickr): [MK4 GTI](https://www.flickr.com/photos/76929828@N00/6870475248) by The Pug Father, [projector headlight](https://www.flickr.com/photos/22473198@N00/6615640465) by HighTechDad, [halo headlights](https://www.flickr.com/photos/10426830@N08/52483021233) by Tydence and [LED tail light](https://www.flickr.com/photos/9743187@N05/5607730445) by raniel diaz (all CC BY 2.0); [fog lights](https://www.flickr.com/photos/24802751@N06/8850114634) by jtjdt (CC BY-SA 2.0). The MK4 "after" photo, tail light board and PCB photos are Gils Customs'.
 - Fonts: [Inter](https://fonts.google.com/specimen/Inter) and [Sora](https://fonts.google.com/specimen/Sora), both under the SIL Open Font License.

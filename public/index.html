@@ -16,6 +16,7 @@
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/img/hero-car.webp" as="image" type="image/webp">
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/pricing.css">
   <script>
     // First-visit intro: only for new visitors who haven't asked for reduced motion.
     try {
@@ -309,10 +310,8 @@
           <p class="lead">Tell me about your vehicle and what you have in mind. I'll get back to you with ideas, options and a quote.</p>
           <p class="muted">Prefer Instagram? DM <a href="https://www.instagram.com/gilscustoms/" target="_blank" rel="noopener">@gilscustoms</a>. Want to attach photos? Use the <a href="/contact-us">full contact form</a>.</p>
         </div>
-        <form class="form-card" action="/api/contact" method="post" enctype="multipart/form-data" data-contact-form>
+        <form class="form-card" action="/pricing" method="post" data-request-form>
           <input type="hidden" name="source" value="Home page">
-          <input type="hidden" name="started_at" value="">
-          <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
           <div class="form-grid">
             <div class="field">
               <label for="h-name">Name <span class="req">*</span></label>
@@ -331,14 +330,37 @@
               <input id="h-vehicle" name="vehicle" type="text" maxlength="150" placeholder="e.g. Ford F-150">
             </div>
             <div class="field full">
+              <label for="h-service">What are you looking for? <span class="req">*</span></label>
+              <select id="h-service" name="service" required data-service-select aria-describedby="h-service-hint">
+                <option value="">Choose one</option>
+                <optgroup label="Headlights">
+                  <option value="hl-retrofit">Headlight retrofit</option>
+                  <option value="hl-plus">Headlight retrofit + halos or sequential</option>
+                  <option value="hl-redesign">Headlight redesign</option>
+                </optgroup>
+                <optgroup label="Tail lights">
+                  <option value="tl-retrofit">Tail light retrofit (OEM+)</option>
+                  <option value="tl-redesign">Tail light redesign</option>
+                </optgroup>
+                <optgroup label="Fog lights">
+                  <option value="fog-retrofit">Fog light retrofit</option>
+                  <option value="fog-custom">Fog light redesign</option>
+                </optgroup>
+                <optgroup label="Other">
+                  <option value="other">Something else (PCBs, full systems, motorcycle/ATV)</option>
+                  <option value="unsure">Not sure yet</option>
+                </optgroup>
+              </select>
+              <p class="price-hint" id="h-service-hint" hidden></p>
+            </div>
+            <div class="field full">
               <label for="h-message">How can I help? <span class="req">*</span></label>
               <textarea id="h-message" name="message" required maxlength="5000" placeholder="What are you looking to build?"></textarea>
             </div>
           </div>
-          <div class="cf-turnstile" data-sitekey="__TURNSTILE_SITE_KEY__"></div>
           <div class="form-actions">
-            <button class="btn btn-primary" type="submit">Send message</button>
-            <p class="form-status" role="status" aria-live="polite"></p>
+            <button class="btn btn-primary" type="submit">Continue &rarr;</button>
+            <p class="hint" style="margin:0">Next: see pricing for your build, then send.</p>
           </div>
         </form>
       </div>
@@ -378,5 +400,6 @@
   </footer>
 
   <script src="/js/main.js" defer></script>
+  <script src="/js/pricing.js" defer></script>
 </body>
 </html>
