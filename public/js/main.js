@@ -205,16 +205,24 @@
       empty.hidden = any;
     });
 
-    var hash = location.hash.slice(1);
-    var target = hash && document.getElementById(hash);
-    if (target && target.classList.contains('faq-group')) {
-      selectCat(hash, false);
-    } else if (target && target.classList.contains('faq-item')) {
-      selectCat(target.closest('.faq-group').id, false);
-      target.open = true;
-      target.scrollIntoView();
-    } else {
-      selectCat(current, false);
+    // Open the category or question named in the URL, on load and when an
+    // in-page link (like "#refunds") changes it.
+    function showHash(fallback) {
+      var hash = location.hash.slice(1);
+      var target = hash && document.getElementById(hash);
+      if (target && target.classList.contains('faq-group')) {
+        selectCat(hash, false);
+      } else if (target && target.classList.contains('faq-item')) {
+        selectCat(target.closest('.faq-group').id, false);
+        target.open = true;
+        target.scrollIntoView();
+      } else if (fallback) {
+        selectCat(current, false);
+      }
     }
+    showHash(true);
+    window.addEventListener('hashchange', function () {
+      showHash(false);
+    });
   }
 })();
