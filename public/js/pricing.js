@@ -42,6 +42,44 @@
       sessionStorage.removeItem(STORE_KEY);
     } catch (e) {}
   }
+  // A quick, fixed-length scroll. The browser's own smooth scroll can take a
+  // second or more on a long page. Tall cards line up under the header;
+  // others are centered.
+  function glideTo(el, instant) {
+    var box = el.getBoundingClientRect();
+    var header = document.querySelector('.site-header');
+    var headerH = header ? header.offsetHeight : 0;
+    var offset = box.height > window.innerHeight * 0.8 ? headerH + 16 : (window.innerHeight - box.height) / 2;
+    var start = window.scrollY;
+    var end = Math.max(0, start + box.top - offset);
+    // 'instant' so the page-wide `scroll-behavior: smooth` doesn't animate each step.
+    function jump(y) {
+      window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+    }
+    if (instant) {
+      jump(end);
+      return;
+    }
+    // Let the visitor take over if they start scrolling themselves.
+    var stopped = false;
+    function stop() {
+      stopped = true;
+    }
+    ['wheel', 'touchstart', 'keydown'].forEach(function (type) {
+      window.addEventListener(type, stop, { once: true, passive: true });
+    });
+    var t0 = null;
+    var duration = 450;
+    function step(now) {
+      if (stopped) return;
+      if (t0 === null) t0 = now;
+      var t = Math.min(1, (now - t0) / duration);
+      jump(start + (end - start) * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
   function fill(form, data) {
     FIELDS.forEach(function (f) {
       var el = form.elements[f];
@@ -127,17 +165,16 @@
       badge.textContent = 'Your selection';
       card.querySelector('.tier-body').prepend(badge);
 
-      // Glide down to the service they picked, after a moment to see the
-      // greeting. Skipped when the URL already points somewhere (#send).
+      // Glide down to the service they picked. Skipped when the URL already
+      // points somewhere (#send).
       if (!location.hash) {
         var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
         setTimeout(
           function () {
-            var tall = card.offsetHeight > window.innerHeight * 0.8;
-            card.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: tall ? 'start' : 'center' });
+            glideTo(card, calm);
             card.classList.add('just-arrived');
           },
-          calm ? 0 : 600
+          calm ? 0 : 150
         );
       }
     }
