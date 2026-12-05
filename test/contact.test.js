@@ -169,9 +169,11 @@ test('rate limits repeated submissions from one IP', async () => {
 });
 
 test('pages link versioned CSS/JS and allow edge caching', async () => {
+  assert.match((await fetch(`${base}/faq`)).headers.get('cache-control'), /s-maxage=3600/);
   const res = await fetch(`${base}/`);
-  assert.match(res.headers.get('cache-control'), /s-maxage=3600/);
+  assert.match(res.headers.get('cache-control'), /s-maxage=300/, 'home page shows featured reviews, so it is kept 5 minutes');
   const html = await res.text();
+  assert.doesNotMatch(html, /FEATURED_REVIEWS/, 'the placeholder never reaches visitors');
   const css = html.match(/\/css\/style\.css\?v=([0-9a-f]{10})"/);
   assert.ok(css, 'style.css should carry a version');
   assert.match(html, new RegExp(`/js/main\\.js\\?v=${css[1]}"`));

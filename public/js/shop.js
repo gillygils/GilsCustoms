@@ -31,6 +31,17 @@
     });
   });
 
+  // After a review is sent, say it shows once approved
+  var reviewForm = document.getElementById('review-form');
+  if (reviewForm) {
+    reviewForm.addEventListener('contact:sent', function () {
+      setTimeout(function () {
+        reviewForm.innerHTML =
+          "<h2>Thank you!</h2><p>Your review will show on this page once I've approved it, usually within a day or two.</p>";
+      }, 0);
+    });
+  }
+
   // After a request is sent, swap the form for a short confirmation
   var buy = document.getElementById('buy-form');
   if (buy) {

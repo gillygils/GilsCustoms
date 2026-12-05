@@ -239,3 +239,157 @@
   background: var(--bg-2);
   color: var(--accent-2);
 }
+
+/* Reviews */
+.review-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  color: var(--muted);
+}
+.review-summary strong {
+  color: var(--text);
+  font-family: var(--font-head);
+  font-size: 1.2rem;
+}
+.stars {
+  color: var(--amber);
+  letter-spacing: 0.08em;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.stars-off {
+  color: var(--surface-2);
+}
+.review-grid {
+  columns: 3 300px;
+  column-gap: 1.25rem;
+}
+.review-card {
+  break-inside: avoid;
+  margin: 0 0 1.25rem;
+  padding: 1.4rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 0.8rem;
+}
+.review-card.is-featured {
+  border-color: rgba(44, 203, 255, 0.4);
+}
+.review-card blockquote {
+  margin: 0;
+  color: #d3dbe4;
+}
+.review-card blockquote p {
+  margin: 0 0 0.6rem;
+}
+.review-card blockquote p:last-child {
+  margin: 0;
+}
+.review-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.review-photos a {
+  width: 84px;
+  height: 84px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.review-photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.review-card footer {
+  display: grid;
+  gap: 0.1rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.review-card footer strong {
+  color: var(--text);
+  font-family: var(--font-head);
+}
+
+/* Star picker: radios in reverse order so CSS can light up the stars to the left */
+.rating-input {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.25rem;
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 0.15rem;
+}
+.rating-input legend {
+  width: 100%;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  color: #d3dbe4;
+}
+.rating-input input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.rating-input label {
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--surface-2);
+  cursor: pointer;
+  padding: 0.1rem;
+}
+.rating-input input:checked ~ label,
+.rating-input label:hover,
+.rating-input label:hover ~ label {
+  color: var(--amber);
+}
+.rating-input input:focus-visible + label {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Consent checkbox (same look as on the pricing page) */
+.ack {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-top: 1.2rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  font-size: 0.93rem;
+  color: #d3dbe4;
+  cursor: pointer;
+}
+.ack input {
+  width: auto;
+  margin-top: 0.2rem;
+  accent-color: var(--accent);
+  flex: none;
+}
+
+/* Home page: 1-3 featured reviews, centered under the heading */
+.home-reviews .review-grid {
+  columns: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+}
+.home-reviews .review-card {
+  flex: 1 1 300px;
+  max-width: 400px;
+  margin: 0;
+}

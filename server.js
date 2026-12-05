@@ -10,6 +10,7 @@ const multer = require('multer');
 const nodemailer = require('nodemailer');
 const { createAuth } = require('./lib/admin-auth');
 const { mountShop } = require('./lib/shop');
+const { mountReviews } = require('./lib/reviews');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
@@ -412,18 +413,36 @@ mountShop(app, {
   MIN_FILL_TIME_MS,
   mail: { transporter, MAIL_TO, MAIL_FROM, SEND_AUTO_REPLY },
 });
+const reviews = mountReviews(app, {
+  dataDir: DATA_DIR,
+  auth,
+  shell,
+  escapeHtml,
+  clean,
+  clientIp,
+  rateLimited,
+  turnstileProblem,
+  EMAIL_RE,
+  MIN_FILL_TIME_MS,
+  services: SERVICES,
+  mail: { transporter, MAIL_TO, MAIL_FROM },
+});
 
 // Browsers re-check pages on every visit (a cheap 304 when nothing changed);
 // Cloudflare's edge may keep them for an hour when a Cache Rule allows it.
 const PAGE_CACHE = 'public, max-age=0, s-maxage=3600, must-revalidate';
+// The home page shows featured reviews, so Cloudflare only keeps it 5 minutes.
+const HOME_CACHE = 'public, max-age=0, s-maxage=300, must-revalidate';
 const YEAR = 'public, max-age=31536000, immutable';
 
 function sendPage(res, name, status = 200) {
+  let html = pages.get(name);
+  if (name === 'index') html = html.replace('<!-- FEATURED_REVIEWS -->', () => reviews.homeSection());
   res
     .status(status)
-    .set('Cache-Control', status === 200 ? PAGE_CACHE : 'no-store')
+    .set('Cache-Control', status !== 200 ? 'no-store' : name === 'index' ? HOME_CACHE : PAGE_CACHE)
     .type('html')
-    .send(pages.get(name));
+    .send(html);
 }
 
 // The contact forms post here only when JavaScript is off. Their details

@@ -335,6 +335,21 @@
     }
   });
 
+  // ---- Tabs (#products / #reviews) ----------------------------------------
+
+  function showTab() {
+    var tab = location.hash === '#reviews' ? 'reviews' : 'products';
+    ['products', 'reviews'].forEach(function (t) {
+      $('tab-' + t).hidden = t !== tab;
+      $('tab-btn-' + t).setAttribute('aria-selected', String(t === tab));
+    });
+  }
+  window.addEventListener('hashchange', showTab);
+  showTab();
+
+  // Shared with admin-reviews.js
+  window.gcAdmin = { api: api, el: el };
+
   api('GET', '/api/admin/products')
     .then(function (data) {
       products = data.products;

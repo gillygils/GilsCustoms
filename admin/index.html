@@ -14,14 +14,19 @@
 <body>
   <header class="admin-bar">
     <a class="brand" href="/" aria-label="Gils Customs home"><img src="/img/logo.webp" alt="Gils Customs" width="102" height="48"></a>
-    <span class="admin-title">Shop editor</span>
+    <span class="admin-title">Editor</span>
+    <nav class="admin-tabs" role="tablist" aria-label="Sections">
+      <a href="#products" role="tab" id="tab-btn-products">Products</a>
+      <a href="#reviews" role="tab" id="tab-btn-reviews">Reviews <span class="count" id="pending-count" hidden></span></a>
+    </nav>
     <nav class="admin-links">
-      <a href="/shop" target="_blank" rel="noopener">View shop &#8599;</a>
+      <a href="/shop" target="_blank" rel="noopener">Shop &#8599;</a>
+      <a href="/reviews" target="_blank" rel="noopener">Reviews &#8599;</a>
       <form method="post" action="/admin/logout"><button type="submit" class="link-btn">Log out</button></form>
     </nav>
   </header>
 
-  <main class="admin-main">
+  <main class="admin-main" id="tab-products" role="tabpanel">
     <aside class="admin-list">
       <div class="list-head">
         <h1>Products</h1>
@@ -101,6 +106,100 @@
     </section>
   </main>
 
+  <main class="admin-main" id="tab-reviews" role="tabpanel" hidden>
+    <aside class="admin-list">
+      <div class="list-head">
+        <h1>Reviews</h1>
+        <button type="button" class="btn btn-primary btn-sm" id="new-review">+ Add a review</button>
+      </div>
+      <p class="muted small" id="rv-list-empty" hidden>No reviews yet. Customers can leave one on the Reviews page, or click <strong>Add a review</strong> to add one someone sent you.</p>
+      <ul id="review-list"></ul>
+      <p class="muted small">Reviews waiting for approval are listed first. Nothing shows on the site until it's published.</p>
+    </aside>
+
+    <section class="admin-editor" id="rv-editor" hidden>
+      <form id="review-form" class="form-card" novalidate>
+        <div class="editor-head">
+          <h2 id="rv-editor-title">New review</h2>
+          <span id="rv-source" class="muted small"></span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="r-name">Name as shown <span class="req">*</span></label>
+            <input id="r-name" name="name" type="text" maxlength="60" required placeholder="e.g. Jordan S.">
+          </div>
+          <div class="field">
+            <label for="r-rating">Stars <span class="req">*</span></label>
+            <select id="r-rating" name="rating">
+              <option value="5">★★★★★ (5)</option>
+              <option value="4">★★★★ (4)</option>
+              <option value="3">★★★ (3)</option>
+              <option value="2">★★ (2)</option>
+              <option value="1">★ (1)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="r-vehicle">Vehicle</label>
+            <input id="r-vehicle" name="vehicle" type="text" maxlength="80" placeholder="e.g. 2003 VW Golf GTI">
+          </div>
+          <div class="field">
+            <label for="r-service">What you built</label>
+            <input id="r-service" name="service" type="text" maxlength="60" list="rv-services" placeholder="e.g. Headlight redesign">
+            <datalist id="rv-services"></datalist>
+          </div>
+          <div class="field">
+            <label for="r-date">Date</label>
+            <input id="r-date" name="date" type="date">
+          </div>
+          <div class="field">
+            <label for="r-status">Status</label>
+            <select id="r-status" name="status">
+              <option value="published">Published: shown on the Reviews page</option>
+              <option value="pending">Waiting for approval: not shown</option>
+              <option value="hidden">Hidden: not shown</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="r-text">Review <span class="req">*</span></label>
+            <textarea id="r-text" name="text" maxlength="2000" rows="7"></textarea>
+          </div>
+          <div class="field full">
+            <label class="check"><input type="checkbox" id="r-featured" name="featured"> Show on the home page (up to 3 are shown)</label>
+          </div>
+          <div class="field full" id="r-private" hidden>
+            <p class="muted small">Sent by <span id="r-email"></span>. The email address is never shown on the site.</p>
+          </div>
+        </div>
+        <div class="photos">
+          <div class="photos-head">
+            <h3>Photos</h3>
+            <span class="muted small">Up to 6.</span>
+          </div>
+          <ul id="rv-photo-grid" class="photo-grid"></ul>
+          <label class="drop" id="rv-drop">
+            <input type="file" id="r-photos" accept="image/*" multiple>
+            <span id="rv-drop-text"><strong>Add photos</strong>: click or drag them here</span>
+          </label>
+        </div>
+        <div class="editor-actions">
+          <button type="submit" class="btn btn-primary" id="rv-save">Save</button>
+          <button type="button" class="btn btn-ghost" id="rv-publish" hidden>Approve &amp; publish</button>
+          <span class="form-status" id="rv-status" role="status" aria-live="polite"></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-ghost danger" id="rv-delete" hidden>Delete review</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="admin-editor admin-welcome" id="rv-welcome">
+      <div class="form-card">
+        <h2>Pick a review</h2>
+        <p class="muted">Approve new ones from customers, or add kind words someone sent you by text or DM. Changes show on the site within about a minute.</p>
+      </div>
+    </section>
+  </main>
+
   <script src="/admin/admin.js" defer></script>
+  <script src="/admin/admin-reviews.js" defer></script>
 </body>
 </html>

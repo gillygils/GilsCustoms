@@ -23,10 +23,12 @@ public/            The website itself
   img/             Logo, banner, photos
 admin/             The shop editor (only served after logging in)
 lib/shop.js        Shop pages, Request to buy, and the editor's API
+lib/reviews.js     Reviews page, review submissions, and the editor's reviews API
+lib/photos.js      Photo resizing shared by the shop and reviews
 lib/admin-auth.js  Editor login and sessions
 scripts/           set-admin-password.js
 server.js          Serves the site and handles the contact form
-data/              (created at runtime) form submissions, shop products and photos
+data/              (created at runtime) form submissions, shop products, reviews and photos
 test/              Automated tests (npm test)
 Dockerfile, docker-compose.yml, Caddyfile   Self-hosting setup
 ```
@@ -173,6 +175,10 @@ Everything worth backing up is in `data/` (form submissions and uploaded photos)
 The public shop is at `/shop`, with a page per product at `/shop/<name>`. There's no online checkout: **Request to buy** emails you the item, quantity and the buyer's details (and saves a copy to `data/shop/requests.jsonl`), and you send a PayPal or Venmo request.
 
 Products are managed in the **shop editor at `/admin`**: add, edit, reorder and delete products; set the name, price, category, description, stock and status (Available, Sold out or Hidden); and upload photos (resized to WebP automatically, with location data stripped; the first photo is the cover). Products and photos are stored in `data/shop/`, so back that folder up with the rest of `data/`. Shop pages update on the live site within about a minute of saving.
+
+### Reviews
+
+The Reviews page (`/reviews`) shows published reviews with an average star rating. Customers can leave a review there (stars, vehicle, what you built, the review, up to 3 photos, and consent to show it). New reviews wait as **Waiting for approval**: you get an email, and nothing shows on the site until you publish it in the editor's **Reviews** tab (`/admin#reviews`), where you can also edit, hide or delete reviews and add ones customers sent you by text or DM. Tick **Show on the home page** on up to three to show them in a "What customers say" section on the home page (it only appears once at least one is ticked). The reviewer's email is kept for you and never shown. Reviews and their photos are stored in `data/reviews/`.
 
 ### Setting up the editor login
 
