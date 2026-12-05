@@ -393,3 +393,82 @@
   max-width: 400px;
   margin: 0;
 }
+
+/* Buy now */
+.checkout h2 {
+  font-size: 1.5rem;
+}
+.ship-options {
+  border: 0;
+  padding: 0;
+  margin: 1.5rem 0 1rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.ship-options legend {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.ship-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  cursor: pointer;
+}
+.ship-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+.ship-option input {
+  width: auto;
+  accent-color: var(--accent);
+}
+.ship-option span {
+  flex: 1;
+}
+.ship-option strong {
+  font-variant-numeric: tabular-nums;
+}
+.order-summary {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.order-summary td {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--border);
+  color: #c4cfdb;
+}
+.order-summary td:last-child {
+  text-align: right;
+}
+.order-summary tr.total td {
+  color: var(--text);
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 1.15rem;
+  border-bottom: 0;
+}
+#c-paypal {
+  max-width: 480px;
+  margin-inline: auto;
+}
+#c-done h2 {
+  color: var(--ok);
+}
+.ask-first {
+  margin-top: 1.5rem;
+}
+.ask-first summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding: 0.5rem 0;
+}
+.ask-first[open] summary {
+  margin-bottom: 1rem;
+}

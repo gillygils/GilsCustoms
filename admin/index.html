@@ -18,6 +18,8 @@
     <nav class="admin-tabs" role="tablist" aria-label="Sections">
       <a href="#products" role="tab" id="tab-btn-products">Products</a>
       <a href="#reviews" role="tab" id="tab-btn-reviews">Reviews <span class="count" id="pending-count" hidden></span></a>
+      <a href="#orders" role="tab" id="tab-btn-orders">Orders <span class="count" id="order-count" hidden></span></a>
+      <a href="#settings" role="tab" id="tab-btn-settings">Settings</a>
     </nav>
     <nav class="admin-links">
       <a href="/shop" target="_blank" rel="noopener">Shop &#8599;</a>
@@ -70,6 +72,16 @@
             <label for="f-stock">Stock</label>
             <input id="f-stock" name="stock" type="number" min="0" max="9999" inputmode="numeric" placeholder="Leave empty if not tracked">
             <p class="hint">At 0 it shows as sold out.</p>
+          </div>
+          <div class="field full">
+            <label>Shipping size (needed for Buy now)</label>
+            <div class="ship-size">
+              <input id="f-weight" name="weightOz" type="number" min="0" max="2400" step="0.1" inputmode="decimal" placeholder="Weight oz" aria-label="Packed weight in ounces">
+              <input id="f-box-l" name="boxLength" type="number" min="0" max="108" step="0.1" inputmode="decimal" placeholder="Length in" aria-label="Box length in inches">
+              <input id="f-box-w" name="boxWidth" type="number" min="0" max="108" step="0.1" inputmode="decimal" placeholder="Width in" aria-label="Box width in inches">
+              <input id="f-box-h" name="boxHeight" type="number" min="0" max="108" step="0.1" inputmode="decimal" placeholder="Height in" aria-label="Box height in inches">
+            </div>
+            <p class="hint">Packed weight in ounces (16 oz = 1 lb) and box size in inches. Leave empty and the item only offers "Request to buy".</p>
           </div>
           <div class="field full">
             <label for="f-description">Description</label>
@@ -199,7 +211,68 @@
     </section>
   </main>
 
+  <main class="admin-main admin-single" id="tab-orders" role="tabpanel" hidden>
+    <section class="admin-wide">
+      <div class="list-head"><h1>Orders</h1><button type="button" class="btn btn-ghost btn-sm" id="orders-refresh">Refresh</button></div>
+      <p class="form-status" id="orders-status" role="status" aria-live="polite"></p>
+      <p class="muted" id="orders-empty" hidden>No orders yet. They show up here as soon as someone pays.</p>
+      <div id="orders-list" class="orders"></div>
+    </section>
+  </main>
+
+  <main class="admin-main admin-single" id="tab-settings" role="tabpanel" hidden>
+    <form class="admin-wide settings" id="settings-form" novalidate autocomplete="off">
+      <h1>Settings</h1>
+      <p class="muted" id="settings-ready"></p>
+
+      <div class="form-card">
+        <h2>PayPal &amp; Venmo</h2>
+        <p class="muted">From developer.paypal.com &rarr; Apps &amp; Credentials. Start with Sandbox keys to test with fake money, then switch to Live.</p>
+        <div class="form-grid">
+          <div class="field"><label for="s-pp-mode">Mode</label><select id="s-pp-mode" name="paypalMode"><option value="sandbox">Sandbox (testing)</option><option value="live">Live (real money)</option></select></div>
+          <div class="field full"><label for="s-pp-id">Client ID</label><input id="s-pp-id" name="paypalClientId" maxlength="200" spellcheck="false"></div>
+          <div class="field full"><label for="s-pp-secret">Secret</label><input id="s-pp-secret" name="paypalSecret" type="password" maxlength="200" spellcheck="false" autocomplete="new-password"><p class="hint" id="s-pp-secret-hint">Leave empty to keep the saved one.</p></div>
+        </div>
+        <div class="form-actions"><button type="button" class="btn btn-ghost btn-sm" data-test="paypal">Test PayPal</button><p class="form-status" data-test-status="paypal"></p></div>
+      </div>
+
+      <div class="form-card">
+        <h2>Shippo (shipping rates &amp; labels)</h2>
+        <p class="muted">From goshippo.com &rarr; Settings &rarr; API. A key starting <code>shippo_test_</code> makes fake labels; use the <code>shippo_live_</code> key for real ones (add a payment method in Shippo first).</p>
+        <div class="form-grid">
+          <div class="field full"><label for="s-shippo">API key</label><input id="s-shippo" name="shippoKey" type="password" maxlength="200" spellcheck="false" autocomplete="new-password"><p class="hint" id="s-shippo-hint">Leave empty to keep the saved one.</p></div>
+          <label class="check full"><input type="checkbox" id="s-autolabel" name="autoLabel"> Buy the label automatically when an order is paid, and email it to me</label>
+        </div>
+        <h3>Ship from</h3>
+        <div class="form-grid">
+          <div class="field"><label for="s-from-name">Name</label><input id="s-from-name" name="fromName" maxlength="100"></div>
+          <div class="field"><label for="s-from-phone">Phone</label><input id="s-from-phone" name="fromPhone" maxlength="40"></div>
+          <div class="field full"><label for="s-from-street1">Street</label><input id="s-from-street1" name="fromStreet1" maxlength="100"></div>
+          <div class="field full"><label for="s-from-street2">Apt, suite, etc.</label><input id="s-from-street2" name="fromStreet2" maxlength="100"></div>
+          <div class="field"><label for="s-from-city">City</label><input id="s-from-city" name="fromCity" maxlength="60"></div>
+          <div class="field"><label for="s-from-state">State</label><select id="s-from-state" name="fromState"><option value="">Choose</option></select></div>
+          <div class="field"><label for="s-from-zip">ZIP</label><input id="s-from-zip" name="fromZip" maxlength="10" inputmode="numeric"></div>
+          <div class="field"><label for="s-from-email">Email</label><input id="s-from-email" name="fromEmail" type="email" maxlength="200"></div>
+        </div>
+        <div class="form-actions"><button type="button" class="btn btn-ghost btn-sm" data-test="shippo">Test Shippo</button><p class="form-status" data-test-status="shippo"></p></div>
+      </div>
+
+      <div class="form-card">
+        <h2>Sales tax</h2>
+        <p class="muted">Add each state where you collect sales tax and its rate. Orders shipped to other states get no tax. Check with your state (or an accountant) which states and rates apply to you.</p>
+        <table class="tax-table"><thead><tr><th>State</th><th>Rate %</th><th>Tax shipping too</th><th></th></tr></thead><tbody id="tax-rows"></tbody></table>
+        <button type="button" class="btn btn-ghost btn-sm" id="tax-add">Add a state</button>
+      </div>
+
+      <div class="form-actions sticky-save">
+        <button class="btn btn-primary" type="submit" id="settings-save">Save settings</button>
+        <p class="form-status" id="settings-status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </main>
+
   <script src="/admin/admin.js" defer></script>
   <script src="/admin/admin-reviews.js" defer></script>
+  <script src="/admin/admin-shop.js" defer></script>
 </body>
 </html>

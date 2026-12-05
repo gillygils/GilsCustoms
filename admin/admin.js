@@ -146,6 +146,11 @@
     form.elements.status.value = current.status || 'active';
     form.elements.stock.value = current.stock != null ? current.stock : '';
     form.elements.description.value = current.description || '';
+    var box = current.box || {};
+    form.elements.weightOz.value = current.weightOz != null ? current.weightOz : '';
+    form.elements.boxLength.value = box.length != null ? box.length : '';
+    form.elements.boxWidth.value = box.width != null ? box.width : '';
+    form.elements.boxHeight.value = box.height != null ? box.height : '';
     photos = (current.images || []).slice();
     renderPhotos();
     var view = $('view-link');
@@ -221,6 +226,10 @@
       status: form.elements.status.value,
       stock: form.elements.stock.value,
       description: form.elements.description.value,
+      weightOz: form.elements.weightOz.value,
+      boxLength: form.elements.boxLength.value,
+      boxWidth: form.elements.boxWidth.value,
+      boxHeight: form.elements.boxHeight.value,
     };
     var isNew = !current.id;
     if (!isNew) {
@@ -338,17 +347,20 @@
   // ---- Tabs (#products / #reviews) ----------------------------------------
 
   function showTab() {
-    var tab = location.hash === '#reviews' ? 'reviews' : 'products';
-    ['products', 'reviews'].forEach(function (t) {
+    var tabs = ['products', 'reviews', 'orders', 'settings'];
+    var tab = location.hash.slice(1);
+    if (tabs.indexOf(tab) < 0) tab = 'products';
+    tabs.forEach(function (t) {
       $('tab-' + t).hidden = t !== tab;
       $('tab-btn-' + t).setAttribute('aria-selected', String(t === tab));
     });
+    document.dispatchEvent(new CustomEvent('admin:tab', { detail: tab }));
   }
   window.addEventListener('hashchange', showTab);
   showTab();
 
   // Shared with admin-reviews.js
-  window.gcAdmin = { api: api, el: el };
+  window.gcAdmin = { api: api, el: el, showTab: showTab };
 
   api('GET', '/api/admin/products')
     .then(function (data) {

@@ -168,13 +168,31 @@ Right now Wix runs your DNS (`ns14/ns15.wixdns.net`) and your email MX records p
 
 ## Backups
 
-Everything worth backing up is in `data/` (form submissions and uploaded photos). The site itself lives in git.
+Everything worth backing up is in `data/` (form submissions, uploaded photos, products, reviews, orders and `settings.json`, which holds your PayPal and Shippo keys, so keep backups private). The site itself lives in git.
 
 ## Shop and shop editor
 
-The public shop is at `/shop`, with a page per product at `/shop/<name>`. There's no online checkout: **Request to buy** emails you the item, quantity and the buyer's details (and saves a copy to `data/shop/requests.jsonl`), and you send a PayPal or Venmo request.
+The public shop is at `/shop`, with a page per product at `/shop/<name>`. Once PayPal and Shippo are set up (below), items with a weight and box size get a **Buy now** checkout; everything else, and anyone who'd rather ask first, uses **Request to buy**, which emails you the item, quantity and the buyer's details (and saves a copy to `data/shop/requests.jsonl`).
 
 Products are managed in the **shop editor at `/admin`**: add, edit, reorder and delete products; set the name, price, category, description, stock and status (Available, Sold out or Hidden); and upload photos (resized to WebP automatically, with location data stripped; the first photo is the cover). Products and photos are stored in `data/shop/`, so back that folder up with the rest of `data/`. Shop pages update on the live site within about a minute of saving.
+
+### Online checkout (PayPal, Venmo, Shippo, sales tax)
+
+How it works for the buyer: they enter their shipping address, the site gets live rates from Shippo and adds your sales tax for their state, they pick a shipping option and pay with PayPal, Venmo, Pay Later or a card in PayPal's window. When the payment goes through:
+
+- the order shows in the editor's **Orders** tab (`/admin#orders`) and stock goes down,
+- if **Buy the label automatically** is on, the label is bought from Shippo right away,
+- you get an email with the order, ship-to address and the label PDF attached; the buyer gets a receipt with tracking.
+
+Set it up in the editor's **Settings** tab (`/admin#settings`). Keys are pasted there, saved only on the server in `data/settings.json` (readable only by the site), and never shown again except the last 4 characters.
+
+1. **PayPal:** you need a PayPal Business account. Go to developer.paypal.com, log in, **Apps & Credentials**, keep it on **Sandbox**, and create an app. Paste its Client ID and Secret, leave Mode on **Sandbox**, save, and click **Test PayPal**. Try a purchase with a sandbox buyer account (developer.paypal.com → Testing tools → Sandbox accounts). When it works, switch the toggle on developer.paypal.com to **Live**, create a live app, paste the live keys and set Mode to **Live**.
+   Venmo shows automatically to US buyers on phones when your PayPal business account is eligible; nothing else to set up.
+2. **Shippo:** sign up at goshippo.com (free plan, you pay per label at discounted USPS/UPS rates). **Settings → API** has a test key (`shippo_test_...`, fake labels) and a live key (`shippo_live_...`). Add a payment method in Shippo before using the live key. Fill in your ship-from address and click **Test Shippo**.
+3. **Sales tax:** add each state you collect in and its rate, and whether shipping is taxed there. Orders to other states get no tax. Which states you must collect in (usually just your home state unless you sell a lot elsewhere) and the right rate are questions for your state's revenue department or an accountant. Note: one rate per state; it doesn't do city/county rates by address.
+4. **Each product:** enter its packed weight (ounces) and box size (inches) in the product editor. Items without these keep "Request to buy" only. For more than one, the weight and height are multiplied by the quantity.
+
+Refunds are done in PayPal (then set the order to Refunded). If a label purchase fails, the order says why and has a **Buy label** button to try again.
 
 ### Reviews
 

@@ -11,6 +11,8 @@ const nodemailer = require('nodemailer');
 const { createAuth } = require('./lib/admin-auth');
 const { mountShop } = require('./lib/shop');
 const { mountReviews } = require('./lib/reviews');
+const { mountCheckout } = require('./lib/checkout');
+const { createSettings } = require('./lib/settings');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
@@ -400,7 +402,8 @@ function shell({ title, description, body, current, noindex }) {
 
 const auth = createAuth({ dataDir: DATA_DIR, passwordHash: process.env.ADMIN_PASSWORD_HASH, clientIp });
 if (!auth.enabled) console.warn('[admin] ADMIN_PASSWORD_HASH is not set: the shop editor stays locked. Run npm run set-admin-password.');
-mountShop(app, {
+const settings = createSettings(DATA_DIR);
+const shop = mountShop(app, {
   dataDir: DATA_DIR,
   auth,
   shell,
@@ -413,6 +416,19 @@ mountShop(app, {
   MIN_FILL_TIME_MS,
   mail: { transporter, MAIL_TO, MAIL_FROM, SEND_AUTO_REPLY },
 });
+shop.setCheckout(
+  mountCheckout(app, {
+    dataDir: DATA_DIR,
+    auth,
+    settings,
+    shop,
+    clean,
+    clientIp,
+    escapeHtml,
+    EMAIL_RE,
+    mail: { transporter, MAIL_TO, MAIL_FROM },
+  }).checkoutSection
+);
 const reviews = mountReviews(app, {
   dataDir: DATA_DIR,
   auth,

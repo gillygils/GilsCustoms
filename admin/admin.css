@@ -370,3 +370,100 @@
     font-size: 0.88rem;
   }
 }
+
+/* Orders & Settings */
+.admin-main.admin-single {
+  grid-template-columns: 1fr;
+}
+.admin-wide {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.25rem;
+}
+.admin-wide h1 {
+  margin: 0;
+}
+.admin-wide h3 {
+  font-size: 1rem;
+  margin: 1.5rem 0 0.75rem;
+}
+.orders {
+  display: grid;
+  gap: 1rem;
+}
+.order-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+.order-head h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+.order-line {
+  margin: 0.25rem 0;
+  overflow-wrap: anywhere;
+}
+.order .form-actions select {
+  width: auto;
+}
+.pill-paid,
+.pill-pending {
+  background: rgba(255, 181, 71, 0.15);
+  color: var(--amber);
+}
+.pill-label {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+.pill-label-failed {
+  background: rgba(255, 107, 107, 0.15);
+  color: var(--err, #ff6b6b);
+}
+.pill-shipped {
+  background: rgba(75, 227, 160, 0.15);
+  color: var(--ok);
+}
+.pill-refunded {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.ship-size {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+@media (max-width: 560px) {
+  .ship-size {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.tax-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.75rem;
+}
+.tax-table th {
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 0 0.5rem 0.4rem 0;
+}
+.tax-table td {
+  padding: 0.25rem 0.5rem 0.25rem 0;
+}
+.tax-table input[type='checkbox'] {
+  width: auto;
+}
+.sticky-save {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg);
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+}
