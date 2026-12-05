@@ -7,6 +7,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY server.js ./
+COPY lib ./lib
+COPY admin ./admin
+COPY scripts ./scripts
 COPY public ./public
 
 RUN mkdir -p /app/data && chown -R node:node /app/data

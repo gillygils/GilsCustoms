@@ -8,6 +8,8 @@ const path = require('node:path');
 const express = require('express');
 const multer = require('multer');
 const nodemailer = require('nodemailer');
+const { createAuth } = require('./lib/admin-auth');
+const { mountShop } = require('./lib/shop');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
@@ -131,11 +133,12 @@ function clean(value, max) {
 }
 
 function escapeHtml(s) {
-  return s
+  return String(s ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 const hits = new Map();
@@ -344,7 +347,7 @@ app.get('/healthz', (req, res) => res.type('text').send('ok'));
 // Old Wix URLs.
 app.get(['/home', '/services'], (req, res) => res.redirect(301, req.path === '/home' ? '/' : '/service'));
 app.get('/contact', (req, res) => res.redirect(301, '/contact-us'));
-app.get(['/category/shop', '/shop'], (req, res) => res.redirect(302, '/service'));
+app.get('/category/shop', (req, res) => res.redirect(301, '/shop'));
 
 // ---------------------------------------------------------------------------
 // Pages and caching
@@ -353,21 +356,62 @@ app.get(['/category/shop', '/shop'], (req, res) => res.redirect(302, '/service')
 // Pages are read once at startup and their CSS/JS links get a content hash
 // (?v=...), so those files can be cached for a year while a deploy (which
 // restarts the service) still shows changes right away.
-const VERSIONED_ASSETS = ['css/style.css', 'css/pricing.css', 'js/main.js', 'js/pricing.js'];
+const VERSIONED_ASSETS = ['css/style.css', 'css/pricing.css', 'css/shop.css', 'js/main.js', 'js/pricing.js', 'js/shop.js'];
 const assetHash = crypto.createHash('sha256');
 for (const asset of VERSIONED_ASSETS) assetHash.update(fs.readFileSync(path.join(PUBLIC_DIR, asset)));
 const ASSET_VERSION = assetHash.digest('hex').slice(0, 10);
+
+function applyTurnstile(html) {
+  return TURNSTILE_ENABLED
+    ? html.split('__TURNSTILE_SITE_KEY__').join(TURNSTILE_SITE_KEY)
+    : html.replace(/\s*<div class="cf-turnstile"[^>]*><\/div>/g, '');
+}
 
 const pages = new Map();
 for (const file of fs.readdirSync(PUBLIC_DIR)) {
   if (!file.endsWith('.html')) continue;
   let html = fs.readFileSync(path.join(PUBLIC_DIR, file), 'utf8');
   for (const asset of VERSIONED_ASSETS) html = html.split(`/${asset}"`).join(`/${asset}?v=${ASSET_VERSION}"`);
-  html = TURNSTILE_ENABLED
-    ? html.split('__TURNSTILE_SITE_KEY__').join(TURNSTILE_SITE_KEY)
-    : html.replace(/\s*<div class="cf-turnstile"[^>]*><\/div>/g, '');
-  pages.set(file.slice(0, -'.html'.length), html);
+  pages.set(file.slice(0, -'.html'.length), applyTurnstile(html));
 }
+
+// Pages built by the server (the shop) reuse the contact page's header and
+// footer. Values go in through replacer functions so a "$" in a product name
+// can't be read as a replacement pattern.
+const [shellHead, shellRest] = pages.get('contact-us').split('<main id="main">');
+const shellFoot = shellRest.split('</main>')[1];
+function shell({ title, description, body, current, noindex }) {
+  let head = shellHead
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${title}</title>`)
+    .replace(
+      /<meta name="description" content="[^"]*">/,
+      () => `<meta name="description" content="${description}">${noindex ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}`
+    )
+    .replace(' aria-current="page"', '')
+    .replace(/\n\s*<link rel="stylesheet" href="\/css\/pricing\.css[^"]*">/, '')
+    .replace('</head>', () => `  <link rel="stylesheet" href="/css/shop.css?v=${ASSET_VERSION}">\n</head>`);
+  if (current) head = head.replace(`<a href="${current}">`, () => `<a href="${current}" aria-current="page">`);
+  const foot = shellFoot
+    .replace(/\n\s*<script src="\/js\/pricing\.js[^"]*" defer><\/script>/, '')
+    .replace('</body>', () => `  <script src="/js/shop.js?v=${ASSET_VERSION}" defer></script>\n</body>`);
+  return applyTurnstile(`${head}<main id="main">${body}\n  </main>${foot}`);
+}
+
+const auth = createAuth({ dataDir: DATA_DIR, passwordHash: process.env.ADMIN_PASSWORD_HASH, clientIp });
+if (!auth.enabled) console.warn('[admin] ADMIN_PASSWORD_HASH is not set: the shop editor stays locked. Run npm run set-admin-password.');
+mountShop(app, {
+  dataDir: DATA_DIR,
+  auth,
+  shell,
+  escapeHtml,
+  clean,
+  clientIp,
+  rateLimited,
+  turnstileProblem,
+  EMAIL_RE,
+  MIN_FILL_TIME_MS,
+  mail: { transporter, MAIL_TO, MAIL_FROM, SEND_AUTO_REPLY },
+});
 
 // Browsers re-check pages on every visit (a cheap 304 when nothing changed);
 // Cloudflare's edge may keep them for an hour when a Cache Rule allows it.

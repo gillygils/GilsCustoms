@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Shop editor | Gils Customs</title>
+  <link rel="icon" href="/img/favicon.png" type="image/png">
+  <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <header class="admin-bar">
+    <a class="brand" href="/" aria-label="Gils Customs home"><img src="/img/logo.webp" alt="Gils Customs" width="102" height="48"></a>
+    <span class="admin-title">Shop editor</span>
+    <nav class="admin-links">
+      <a href="/shop" target="_blank" rel="noopener">View shop &#8599;</a>
+      <form method="post" action="/admin/logout"><button type="submit" class="link-btn">Log out</button></form>
+    </nav>
+  </header>
+
+  <main class="admin-main">
+    <aside class="admin-list">
+      <div class="list-head">
+        <h1>Products</h1>
+        <button type="button" class="btn btn-primary btn-sm" id="new-product">+ New product</button>
+      </div>
+      <p class="muted small" id="list-empty" hidden>No products yet. Click <strong>New product</strong> to add your first one.</p>
+      <ul id="product-list"></ul>
+      <p class="muted small">Products show on the shop in this order. Use the arrows to move them.</p>
+    </aside>
+
+    <section class="admin-editor" id="editor" hidden>
+      <form id="product-form" class="form-card" novalidate>
+        <div class="editor-head">
+          <h2 id="editor-title">New product</h2>
+          <a id="view-link" class="small" href="#" target="_blank" rel="noopener" hidden>View on shop &#8599;</a>
+        </div>
+
+        <div class="form-grid">
+          <div class="field full">
+            <label for="f-name">Name <span class="req">*</span></label>
+            <input id="f-name" name="name" type="text" maxlength="120" required>
+          </div>
+          <div class="field">
+            <label for="f-price">Price (USD) <span class="req">*</span></label>
+            <input id="f-price" name="price" type="text" inputmode="decimal" placeholder="49.99" required>
+          </div>
+          <div class="field">
+            <label for="f-category">Category</label>
+            <input id="f-category" name="category" type="text" maxlength="40" list="categories" placeholder="e.g. DIY kits">
+            <datalist id="categories"></datalist>
+          </div>
+          <div class="field">
+            <label for="f-status">Status</label>
+            <select id="f-status" name="status">
+              <option value="active">Available: shown and can be requested</option>
+              <option value="sold-out">Sold out: shown, can't be requested</option>
+              <option value="hidden">Hidden: not on the shop</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-stock">Stock</label>
+            <input id="f-stock" name="stock" type="number" min="0" max="9999" inputmode="numeric" placeholder="Leave empty if not tracked">
+            <p class="hint">At 0 it shows as sold out.</p>
+          </div>
+          <div class="field full">
+            <label for="f-description">Description</label>
+            <textarea id="f-description" name="description" maxlength="5000" rows="8" placeholder="What it is, what it fits, what's included. A blank line starts a new paragraph."></textarea>
+          </div>
+        </div>
+
+        <div class="photos">
+          <div class="photos-head">
+            <h3>Photos</h3>
+            <span class="muted small">The first photo is the cover. Up to 12 per product, 8 at a time.</span>
+          </div>
+          <ul id="photo-grid" class="photo-grid"></ul>
+          <label class="drop" id="drop">
+            <input type="file" id="f-photos" accept="image/*" multiple>
+            <span id="drop-text"><strong>Add photos</strong>: click or drag them here</span>
+          </label>
+        </div>
+
+        <div class="editor-actions">
+          <button type="submit" class="btn btn-primary" id="save">Save</button>
+          <span class="form-status" id="status" role="status" aria-live="polite"></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-ghost danger" id="delete" hidden>Delete product</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="admin-editor admin-welcome" id="welcome">
+      <div class="form-card">
+        <h2>Pick a product to edit</h2>
+        <p class="muted">Or click <strong>New product</strong> to add one. Changes show on the shop within about a minute.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/admin/admin.js" defer></script>
+</body>
+</html>

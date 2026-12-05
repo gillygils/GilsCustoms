@@ -68,8 +68,8 @@ test('serves the main pages', async () => {
 
 test('redirects old Wix URLs', async () => {
   const res = await fetch(`${base}/category/shop`, { redirect: 'manual' });
-  assert.strictEqual(res.status, 302);
-  assert.strictEqual(res.headers.get('location'), '/service');
+  assert.strictEqual(res.status, 301);
+  assert.strictEqual(res.headers.get('location'), '/shop');
 });
 
 test('accepts a valid submission and saves it', async () => {

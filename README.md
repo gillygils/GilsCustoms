@@ -14,13 +14,19 @@ public/            The website itself
   index.html       Home page
   service.html     Services
   faq.html         FAQ (categories + search)
-  contact-us.html  Contact form with photo upload
+  contact-us.html  Contact form (step 1: continues to pricing)
+  pricing.html     Services & pricing, and the form that sends a request
   thanks.html      Shown after a form is sent without JavaScript
   404.html
-  css/style.css    All styling (colors are variables at the top)
-  js/main.js       Mobile menu, form sending, FAQ tabs/search
+  css/             style.css (colors are variables at the top), pricing.css, shop.css
+  js/              main.js (menu, form sending, FAQ), pricing.js, shop.js
   img/             Logo, banner, photos
-server.js          Serves public/ and handles POST /api/contact
+admin/             The shop editor (only served after logging in)
+lib/shop.js        Shop pages, Request to buy, and the editor's API
+lib/admin-auth.js  Editor login and sessions
+scripts/           set-admin-password.js
+server.js          Serves the site and handles the contact form
+data/              (created at runtime) form submissions, shop products and photos
 test/              Automated tests (npm test)
 Dockerfile, docker-compose.yml, Caddyfile   Self-hosting setup
 ```
@@ -135,6 +141,8 @@ curl http://localhost:3000/healthz         # prints "ok"
 
 Logs: `journalctl -u gilscustoms -f`. Update: `cd /opt/gilscustoms && git pull && npm ci --omit=dev && systemctl restart gilscustoms`, then purge the Cloudflare cache (see below).
 
+Then set the shop editor password once with `npm run set-admin-password` (see "Shop and shop editor" below).
+
 ### Option C: Without Docker on any server
 
 ```bash
@@ -159,6 +167,36 @@ Right now Wix runs your DNS (`ns14/ns15.wixdns.net`) and your email MX records p
 ## Backups
 
 Everything worth backing up is in `data/` (form submissions and uploaded photos). The site itself lives in git.
+
+## Shop and shop editor
+
+The public shop is at `/shop`, with a page per product at `/shop/<name>`. There's no online checkout: **Request to buy** emails you the item, quantity and the buyer's details (and saves a copy to `data/shop/requests.jsonl`), and you send a PayPal or Venmo request.
+
+Products are managed in the **shop editor at `/admin`**: add, edit, reorder and delete products; set the name, price, category, description, stock and status (Available, Sold out or Hidden); and upload photos (resized to WebP automatically, with location data stripped; the first photo is the cover). Products and photos are stored in `data/shop/`, so back that folder up with the rest of `data/`. Shop pages update on the live site within about a minute of saving.
+
+### Setting up the editor login
+
+The editor stays locked until you set a password. On the server:
+
+```bash
+cd /opt/gilscustoms
+npm run set-admin-password      # asks for the password twice, hidden
+systemctl restart gilscustoms
+```
+
+Only a scrypt hash of the password is saved (as `ADMIN_PASSWORD_HASH` in `.env`). Run the command again any time to change it; that also logs out every session. Logins are limited to 5 wrong attempts per 15 minutes, sessions last 12 hours, and the editor's pages and API are never cached or indexed.
+
+### Recommended: Cloudflare Access in front of the editor
+
+This adds a second lock: Cloudflare emails you a one-time code before anyone can even see the login page. It's free.
+
+1. Cloudflare **Zero Trust → Access → Applications → Add an application → Self-hosted**.
+2. **Name:** Gils Customs shop editor. **Session duration:** 24 hours.
+3. Add two destinations on `gilscustoms.com`: path `admin` and path `api/admin`.
+4. Add a policy: **Action** Allow, **Include → Emails** `david@gilscustoms.com`.
+5. Leave the login method as **One-time PIN** and save.
+
+Visit `https://gilscustoms.com/admin`: Cloudflare asks for your email and sends a code, then the site's own password login appears.
 
 ## Spam protection (Cloudflare Turnstile)
 
