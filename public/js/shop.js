@@ -98,6 +98,17 @@
 
   // Item page: Add to cart / Buy now
   var atc = document.getElementById('add-to-cart');
+  if (atc && atc.hasAttribute('data-test-mode')) {
+    // Test mode: the server only says checkout is on if you're logged in to the editor.
+    api('POST', '/api/shop/cart', { items: [] })
+      .then(function (d) {
+        if (!d.checkout) return;
+        document.querySelectorAll('[data-test-mode]').forEach(function (n) {
+          n.hidden = false;
+        });
+      })
+      .catch(function () {});
+  }
   if (atc) {
     var max = parseInt(atc.getAttribute('data-max'), 10) || 1;
     atc.addEventListener('submit', function (e) {
@@ -235,6 +246,10 @@
           })
         );
         fillStates(co.elements.state, data.states);
+        if (data.checkout && data.checkout.sandbox) {
+          var note = el('p', 'test-mode', 'Test mode (PayPal sandbox): pay with your sandbox buyer login. No real money moves, and customers can\u2019t see checkout until PayPal is set to Live.');
+          co.insertBefore(note, co.firstChild);
+        }
         var p = data.profile;
         if (p) {
           document.getElementById('c-signin-note').textContent = 'Signed in as ' + p.email + '. Your saved details are filled in.';

@@ -661,3 +661,14 @@
   margin-top: 1.25rem;
   color: var(--muted);
 }
+.test-mode {
+  margin: 1rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px dashed var(--amber);
+  border-radius: var(--radius-sm);
+  color: var(--amber);
+  font-size: 0.88rem;
+}
+.test-mode[hidden] {
+  display: none;
+}

@@ -165,8 +165,26 @@ test('Buy now stays off until keys and a shipping size are set', async () => {
   html = await (await fetch(`${base}/shop/${product.slug}`)).text();
   assert.match(html, /id="add-to-cart"/);
   assert.match(html, /data-max="3"/);
+
+  // Sandbox = test mode: customers keep the request form and can't check out;
+  // only the logged-in editor gets checkout.
+  assert.match(html, /<form class="add-to-cart"[^>]*data-test-mode hidden/);
+  assert.match(html, /id="buy-form"/);
+  const publicCart = await (await shopPost('/api/shop/cart', { items: [] })).json();
+  assert.strictEqual(publicCart.checkout, null);
+  const myCart = await (await admin('POST', '/api/shop/cart', { items: [] })).json();
+  assert.deepStrictEqual(myCart.checkout, { clientId: 'client-123', sandbox: true });
+  assert.strictEqual((await shopPost('/api/shop/quote', { items: [{ product: product.id, quantity: 1 }], ...buyer })).status, 503);
+  const shopHtml = await (await fetch(`${base}/shop`)).text();
+  assert.match(shopHtml, /Send a request on any item/);
+
+  // Live: everyone gets the cart, and the request form goes away.
+  await admin('PUT', '/api/admin/settings', { paypal: { mode: 'live' } });
+  html = await (await fetch(`${base}/shop/${product.slug}`)).text();
+  assert.doesNotMatch(html, /data-test-mode/);
   assert.doesNotMatch(html, /id="buy-form"/, 'no request form once the cart is on');
   assert.match(html, /Questions about this item\?/);
+  assert.match(await (await fetch(`${base}/shop`)).text(), /Add what you like to your cart/);
 });
 
 test('settings and orders need the editor login', async () => {
@@ -335,7 +353,7 @@ test('a signed-in cart checkout with two items saves the address for next time',
   const info = await (await accountApi('POST', '/api/shop/cart', { items: [{ product: drl.id, quantity: 2 }, { product: 'gone', quantity: 1 }] }, jar)).json();
   assert.strictEqual(info.lines[0].name, 'Switchback DRL');
   assert.strictEqual(info.lines[1].gone, true);
-  assert.strictEqual(info.checkout.clientId, 'client-123');
+  assert.deepStrictEqual(info.checkout, { clientId: 'client-123', sandbox: false });
   assert.strictEqual(info.profile.email, 'lee@example.com');
 
   const qRes = await accountApi(
