@@ -16,6 +16,7 @@
   if (intro && document.documentElement.classList.contains('show-intro')) {
     var finish = function () {
       document.documentElement.classList.remove('show-intro');
+      privacyNotice();
     };
     var skip = function () {
       intro.style.animation = 'intro-out 0.35s ease-in forwards';
@@ -28,6 +29,30 @@
       if (e.key === 'Escape') skip();
     });
   }
+
+  // Privacy notice: shown once, after the intro, until "Got it" is clicked.
+  function privacyNotice() {
+    try {
+      if (localStorage.getItem('gc-privacy-ok') || document.querySelector('.privacy-notice')) return;
+    } catch (e) {
+      return;
+    }
+    var box = document.createElement('div');
+    box.className = 'privacy-notice';
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', 'Privacy notice');
+    box.innerHTML =
+      '<p>No tracking or ad cookies here. See our <a href="/privacy">privacy page</a> for what we collect through forms and orders, and why.</p>' +
+      '<button type="button" class="btn btn-primary btn-sm">Got it</button>';
+    box.querySelector('button').addEventListener('click', function () {
+      try {
+        localStorage.setItem('gc-privacy-ok', '1');
+      } catch (e) {}
+      box.remove();
+    });
+    document.body.appendChild(box);
+  }
+  if (!document.documentElement.classList.contains('show-intro')) privacyNotice();
 
   // Footer year
   document.querySelectorAll('[data-year]').forEach(function (el) {

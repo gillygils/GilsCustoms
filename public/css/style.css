@@ -1510,3 +1510,73 @@ input[type='file']::file-selector-button {
     display: none;
   }
 }
+
+/* ---------- Privacy page & notice ---------- */
+.legal {
+  padding-top: 3rem;
+}
+.legal .narrow {
+  max-width: 760px;
+}
+.legal h2 {
+  font-size: 1.35rem;
+  margin: 2.25rem 0 0.75rem;
+}
+.legal p,
+.legal li {
+  color: #c4cfdb;
+}
+.legal ul {
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.legal strong {
+  color: var(--text);
+}
+.privacy-notice {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(640px, calc(100% - 2rem));
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1rem 0.9rem 1.25rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  animation: notice-in 0.35s ease-out;
+}
+.privacy-notice p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #c4cfdb;
+}
+.privacy-notice .btn {
+  flex: none;
+  padding: 0.55rem 1.3rem;
+  font-size: 0.9rem;
+  justify-content: center;
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+@media (max-width: 520px) {
+  .privacy-notice {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .privacy-notice {
+    animation: none;
+  }
+}
