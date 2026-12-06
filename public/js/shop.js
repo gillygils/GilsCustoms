@@ -490,6 +490,13 @@
         card.appendChild(t);
         var to = o.to;
         card.appendChild(el('p', 'muted', 'Ships to ' + [to.name, to.street1, to.street2, to.city + ', ' + to.state + ' ' + to.zip].filter(Boolean).join(', ')));
+        var dl = el('p');
+        var pdf = el('a', null, 'Download receipt (PDF)');
+        pdf.href = '/api/account/orders/' + o.number + '/receipt.pdf';
+        pdf.target = '_blank';
+        pdf.rel = 'noopener';
+        dl.appendChild(pdf);
+        card.appendChild(dl);
         if (o.tracking) {
           var p = el('p');
           p.appendChild(document.createTextNode('Tracking: '));

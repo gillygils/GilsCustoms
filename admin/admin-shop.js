@@ -134,6 +134,9 @@
         });
     });
     actions.appendChild(resend);
+    var pdf = link('/api/admin/orders/' + o.id + '/receipt.pdf', 'Receipt PDF');
+    pdf.className = 'btn btn-ghost btn-sm';
+    actions.appendChild(pdf);
     actions.appendChild(status);
     card.appendChild(actions);
     return card;

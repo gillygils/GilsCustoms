@@ -355,6 +355,18 @@ test('signing in needs the emailed code', async () => {
   // Another customer sees none of Pat's orders.
   const other = await signIn('sam@example.com');
   assert.deepStrictEqual((await (await accountApi('GET', '/api/account', null, other)).json()).orders, []);
+
+  // Receipt PDF: Pat can download it, Sam and signed-out visitors can't.
+  const pdf = await accountApi('GET', '/api/account/orders/1001/receipt.pdf', null, jar);
+  assert.strictEqual(pdf.status, 200);
+  assert.strictEqual(pdf.headers.get('content-type'), 'application/pdf');
+  assert.strictEqual(Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
+  assert.strictEqual((await accountApi('GET', '/api/account/orders/1001/receipt.pdf', null, other)).status, 404);
+  assert.strictEqual((await accountApi('GET', '/api/account/orders/1001/receipt.pdf')).status, 401);
+  const orderId = (await (await admin('GET', '/api/admin/orders')).json()).orders[0].id;
+  const adminPdf = await admin('GET', `/api/admin/orders/${orderId}/receipt.pdf`);
+  assert.strictEqual(adminPdf.headers.get('content-type'), 'application/pdf');
+  assert.strictEqual((await fetch(`${base}/api/admin/orders/${orderId}/receipt.pdf`)).status, 401);
 });
 
 test('a signed-in cart checkout with two items saves the address for next time', async () => {
