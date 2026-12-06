@@ -657,3 +657,7 @@
   padding: 0.5rem 1.1rem;
   font-size: 0.88rem;
 }
+.ask-link {
+  margin-top: 1.25rem;
+  color: var(--muted);
+}

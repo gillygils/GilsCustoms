@@ -165,6 +165,8 @@ test('Buy now stays off until keys and a shipping size are set', async () => {
   html = await (await fetch(`${base}/shop/${product.slug}`)).text();
   assert.match(html, /id="add-to-cart"/);
   assert.match(html, /data-max="3"/);
+  assert.doesNotMatch(html, /id="buy-form"/, 'no request form once the cart is on');
+  assert.match(html, /Questions about this item\?/);
 });
 
 test('settings and orders need the editor login', async () => {
