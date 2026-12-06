@@ -168,7 +168,7 @@ Right now Wix runs your DNS (`ns14/ns15.wixdns.net`) and your email MX records p
 
 ## Backups
 
-Everything worth backing up is in `data/` (form submissions, uploaded photos, products, reviews, orders and `settings.json`, which holds your PayPal and Shippo keys, so keep backups private). The site itself lives in git.
+Everything worth backing up is in `data/` (form submissions, uploaded photos, products, reviews, orders, customer accounts and `settings.json`, which holds your PayPal and Shippo keys, so keep backups private). The site itself lives in git.
 
 ## Shop and shop editor
 
@@ -193,6 +193,12 @@ Set it up in the editor's **Settings** tab (`/admin#settings`). Keys are pasted 
 4. **Each product:** enter its packed weight (ounces) and box size (inches) in the product editor. Items without these keep "Request to buy" only. For more than one, the weight and height are multiplied by the quantity.
 
 Refunds are done in PayPal (then set the order to Refunded). If a label purchase fails, the order says why and has a **Buy label** button to try again.
+
+### Cart and customer accounts
+
+Items with Buy now get **Add to cart** and **Buy now** buttons. The cart (`/cart`, the cart icon in the header) is kept in the buyer's browser until they check out; everything in it ships in one box (the largest box footprint with the heights stacked, weights added), with one Shippo quote, one payment and one label.
+
+Customers can sign in at `/account` (the person icon) with just their email: the site emails a 6-digit code (valid 15 minutes, 5 tries; at most 3 codes per email per 15 minutes). There are no passwords to store or reset. Signed-in customers see every order placed with that email (guest orders included) with order number, items, totals, status and tracking, and their latest name, phone and address are filled in at checkout. Sessions last 30 days. Accounts are stored in `data/customers.json`. Sign-in needs email (SMTP) set up; without it the code is only printed in the server log.
 
 ### Reviews
 

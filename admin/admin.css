@@ -467,3 +467,7 @@
   padding: 0.75rem 0;
   border-top: 1px solid var(--border);
 }
+.order-items {
+  margin: 0 0 0.5rem;
+  padding-left: 1.1rem;
+}

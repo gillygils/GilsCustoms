@@ -8,11 +8,12 @@ const path = require('node:path');
 const express = require('express');
 const multer = require('multer');
 const nodemailer = require('nodemailer');
-const { createAuth } = require('./lib/admin-auth');
+const { createAuth, loadSecret } = require('./lib/admin-auth');
+const { createAccounts } = require('./lib/accounts');
 const { mountShop } = require('./lib/shop');
 const { mountReviews } = require('./lib/reviews');
 const { mountCheckout } = require('./lib/checkout');
-const { createSettings } = require('./lib/settings');
+const { createSettings, US_STATES } = require('./lib/settings');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
@@ -416,12 +417,15 @@ const shop = mountShop(app, {
   MIN_FILL_TIME_MS,
   mail: { transporter, MAIL_TO, MAIL_FROM, SEND_AUTO_REPLY },
 });
+const accounts = createAccounts({ dataDir: DATA_DIR, secret: loadSecret(DATA_DIR), clean, EMAIL_RE, US_STATES });
 shop.setCheckout(
   mountCheckout(app, {
     dataDir: DATA_DIR,
     auth,
     settings,
     shop,
+    accounts,
+    shell,
     clean,
     clientIp,
     escapeHtml,

@@ -127,10 +127,10 @@ test('Buy now stays off until keys and a shipping size are set', async () => {
   assert.strictEqual(made.status, 201);
   product = (await made.json()).product;
   let html = await (await fetch(`${base}/shop/${product.slug}`)).text();
-  assert.doesNotMatch(html, /id="checkout"/);
+  assert.doesNotMatch(html, /id="add-to-cart"/);
   assert.match(html, /Request to buy|request/i);
 
-  const q = await shopPost('/api/shop/quote', { product: product.id, quantity: 1, ...buyer });
+  const q = await shopPost('/api/shop/quote', { items: [{ product: product.id, quantity: 1 }], ...buyer });
   assert.strictEqual(q.status, 503);
 
   // Secrets are never sent back to the editor, only the last 4.
@@ -156,15 +156,15 @@ test('Buy now stays off until keys and a shipping size are set', async () => {
 
   // Still no weight / box: no checkout.
   html = await (await fetch(`${base}/shop/${product.slug}`)).text();
-  assert.doesNotMatch(html, /id="checkout"/);
+  assert.doesNotMatch(html, /id="add-to-cart"/);
 
   const upd = await admin('PUT', `/api/admin/products/${product.id}`, { ...product, price: '100', weightOz: '24', boxLength: '12', boxWidth: '8', boxHeight: '6' });
   assert.strictEqual(upd.status, 200);
   product = (await upd.json()).product;
   assert.deepStrictEqual(product.box, { length: 12, width: 8, height: 6 });
   html = await (await fetch(`${base}/shop/${product.slug}`)).text();
-  assert.match(html, /id="checkout"/);
-  assert.match(html, /data-client-id="client-123"/);
+  assert.match(html, /id="add-to-cart"/);
+  assert.match(html, /data-max="3"/);
 });
 
 test('settings and orders need the editor login', async () => {
@@ -174,7 +174,7 @@ test('settings and orders need the editor login', async () => {
 
 let quote;
 test('a quote prices shipping and per-state tax', async () => {
-  const res = await shopPost('/api/shop/quote', { product: product.id, quantity: 2, ...buyer });
+  const res = await shopPost('/api/shop/quote', { items: [{ product: product.id, quantity: 2 }], ...buyer });
   assert.strictEqual(res.status, 200);
   quote = await res.json();
   // Cheapest first, one per service, duplicates dropped.
@@ -194,11 +194,12 @@ test('a quote prices shipping and per-state tax', async () => {
   assert.deepStrictEqual(ship.parcels[0], { length: '12', width: '8', height: '12', weight: '48', distance_unit: 'in', mass_unit: 'oz' });
 
   // No tax for states not in the table.
-  const or = await (await shopPost('/api/shop/quote', { product: product.id, quantity: 1, ...buyer, state: 'OR', zip: '97201' })).json();
+  const or = await (await shopPost('/api/shop/quote', { items: [{ product: product.id, quantity: 1 }], ...buyer, state: 'OR', zip: '97201' })).json();
   assert.strictEqual(or.options[0].taxCents, 0);
 
-  assert.strictEqual((await shopPost('/api/shop/quote', { product: product.id, quantity: 4, ...buyer })).status, 400, 'more than in stock');
-  assert.strictEqual((await shopPost('/api/shop/quote', { product: product.id, quantity: 1, ...buyer, zip: 'abc' })).status, 400);
+  assert.strictEqual((await shopPost('/api/shop/quote', { items: [{ product: product.id, quantity: 4 }], ...buyer })).status, 409, 'more than in stock');
+  assert.strictEqual((await shopPost('/api/shop/quote', { items: [], ...buyer })).status, 409, 'empty cart');
+  assert.strictEqual((await shopPost('/api/shop/quote', { items: [{ product: product.id, quantity: 1 }], ...buyer, zip: 'abc' })).status, 400);
 });
 
 test('paying captures the PayPal order and records it', async () => {
@@ -250,4 +251,120 @@ test('paying captures the PayPal order and records it', async () => {
 test('an unknown or expired quote is refused', async () => {
   assert.strictEqual((await shopPost('/api/shop/paypal/order', { quote: 'nope', option: '0' })).status, 410);
   assert.strictEqual((await shopPost('/api/shop/paypal/capture', { id: 'PP999' })).status, 410);
+});
+
+// ---- Cart with several items, and customer accounts -------------------------
+
+const codesSeen = [];
+const realWarn = console.warn;
+console.warn = (...args) => {
+  const m = String(args[0]).match(/sign-in code for (\S+) is (\d{6})/);
+  if (m) codesSeen.push({ email: m[1], code: m[2] });
+  else realWarn(...args);
+};
+
+function accountApi(method, url, body, jar = {}) {
+  return fetch(base + url, {
+    method,
+    headers: {
+      Origin: base,
+      'CF-Connecting-IP': ip(),
+      ...(jar.cookie ? { Cookie: jar.cookie } : {}),
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+}
+
+async function signIn(email) {
+  assert.strictEqual((await accountApi('POST', '/api/account/code', { email })).status, 200);
+  const { code } = codesSeen.filter((c) => c.email === email).pop();
+  const res = await accountApi('POST', '/api/account/verify', { email, code });
+  assert.strictEqual(res.status, 200);
+  return { cookie: res.headers.get('set-cookie').split(';')[0] };
+}
+
+test('the cart and account pages load', async () => {
+  for (const url of ['/cart', '/account']) {
+    const res = await fetch(base + url);
+    assert.strictEqual(res.status, 200);
+    assert.match(await res.text(), /noindex/);
+  }
+});
+
+test('signing in needs the emailed code', async () => {
+  const email = 'pat@example.com';
+  // Cross-site posts are refused.
+  const cross = await fetch(`${base}/api/account/code`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' }, body: JSON.stringify({ email }) });
+  assert.strictEqual(cross.status, 403);
+  assert.deepStrictEqual(await (await accountApi('GET', '/api/account')).json(), { ok: true, signedIn: false });
+
+  await accountApi('POST', '/api/account/code', { email });
+  const wrong = await accountApi('POST', '/api/account/verify', { email, code: '000000' === codesSeen.at(-1).code ? '111111' : '000000' });
+  assert.strictEqual(wrong.status, 400);
+  assert.strictEqual(wrong.headers.get('set-cookie'), null);
+
+  const jar = await signIn(email);
+  const me = await (await accountApi('GET', '/api/account', null, jar)).json();
+  assert.strictEqual(me.signedIn, true);
+  assert.strictEqual(me.profile.email, email);
+  // The guest order made earlier with this email shows up.
+  assert.deepStrictEqual(
+    me.orders.map((o) => [o.number, o.status, o.tracking.number]),
+    [[1001, 'Shipped', '9400TEST']]
+  );
+  assert.strictEqual(me.orders[0].items[0].name, 'Halo Kit');
+  assert.strictEqual(me.orders[0].paypal, undefined, 'no PayPal details for customers');
+
+  // A tampered cookie is ignored.
+  const forged = await (await accountApi('GET', '/api/account', null, { cookie: jar.cookie.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A')) })).json();
+  assert.strictEqual(forged.signedIn, false);
+
+  // Another customer sees none of Pat's orders.
+  const other = await signIn('sam@example.com');
+  assert.deepStrictEqual((await (await accountApi('GET', '/api/account', null, other)).json()).orders, []);
+});
+
+test('a signed-in cart checkout with two items saves the address for next time', async () => {
+  const made = await admin('POST', '/api/admin/products', { name: 'Switchback DRL', price: '45.50', status: 'active', description: 'Amber.', weightOz: '8', boxLength: '6', boxWidth: '4', boxHeight: '2' });
+  const drl = (await made.json()).product;
+  const jar = await signIn('lee@example.com');
+
+  const info = await (await accountApi('POST', '/api/shop/cart', { items: [{ product: drl.id, quantity: 2 }, { product: 'gone', quantity: 1 }] }, jar)).json();
+  assert.strictEqual(info.lines[0].name, 'Switchback DRL');
+  assert.strictEqual(info.lines[1].gone, true);
+  assert.strictEqual(info.checkout.clientId, 'client-123');
+  assert.strictEqual(info.profile.email, 'lee@example.com');
+
+  const qRes = await accountApi(
+    'POST',
+    '/api/shop/quote',
+    { items: [{ product: drl.id, quantity: 2 }, { product: product.id, quantity: 1 }], ...buyer, name: 'Lee', email: 'lee@example.com', state: 'OR', zip: '97201' },
+    jar
+  );
+  assert.strictEqual(qRes.status, 200);
+  const q = await qRes.json();
+  assert.strictEqual(q.subtotalCents, 4550 * 2 + 10000);
+  const parcel = calls.filter((c) => c.url === '/shipments/').pop().body.parcels[0];
+  assert.deepStrictEqual([parcel.length, parcel.width, parcel.height, parcel.weight], ['12', '8', '10', '40']);
+
+  const { id } = await (await shopPost('/api/shop/paypal/order', { quote: q.quote, option: q.options[0].id })).json();
+  assert.match(paypalOrders.get(id).purchase_units[0].description, /Switchback DRL x2, Halo Kit/);
+  const cap = await (await shopPost('/api/shop/paypal/capture', { id })).json();
+  assert.strictEqual(cap.number, 1002);
+
+  const me = await (await accountApi('GET', '/api/account', null, jar)).json();
+  assert.strictEqual(me.orders[0].number, 1002);
+  assert.strictEqual(me.orders[0].items.length, 2);
+  assert.strictEqual(me.profile.name, 'Lee');
+  assert.strictEqual(me.profile.address.city, 'Seattle');
+  assert.strictEqual(me.profile.address.state, 'OR');
+
+  // Halo Kit stock went from 1 to 0, so it's sold out now.
+  const products = (await (await admin('GET', '/api/admin/products')).json()).products;
+  assert.strictEqual(products.find((x) => x.id === product.id).stock, 0);
+
+  // Signing out everywhere ends the session.
+  await accountApi('POST', '/api/account/logout', { everywhere: true }, jar);
+  assert.strictEqual((await (await accountApi('GET', '/api/account', null, jar)).json()).signedIn, false);
 });

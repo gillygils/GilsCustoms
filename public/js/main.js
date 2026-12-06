@@ -54,6 +54,25 @@
   }
   if (!document.documentElement.classList.contains('show-intro')) privacyNotice();
 
+  // Cart count in the header. The cart itself lives in this browser
+  // (localStorage) until checkout.
+  window.gcUpdateCart = function () {
+    var n = 0;
+    try {
+      JSON.parse(localStorage.getItem('gc-cart') || '[]').forEach(function (i) {
+        n += i.quantity | 0;
+      });
+    } catch (e) {}
+    document.querySelectorAll('[data-cart-count]').forEach(function (el) {
+      el.hidden = !n;
+      el.textContent = n > 9 ? '9+' : n;
+    });
+    var link = document.querySelector('.nav-cart');
+    if (link) link.setAttribute('aria-label', n ? 'Cart, ' + n + ' item' + (n > 1 ? 's' : '') : 'Cart');
+  };
+  window.gcUpdateCart();
+  window.addEventListener('storage', window.gcUpdateCart);
+
   // Footer year
   document.querySelectorAll('[data-year]').forEach(function (el) {
     el.textContent = new Date().getFullYear();

@@ -39,10 +39,19 @@
   function renderOrder(o) {
     var card = el('article', 'form-card order');
     var head = el('div', 'order-head');
-    head.appendChild(el('h2', null, '#' + o.number + ' · ' + o.product.name + (o.qty > 1 ? ' ×' + o.qty : '')));
+    var items = o.items || [];
+    var count = items.reduce(function (n, i) {
+      return n + i.qty;
+    }, 0);
+    head.appendChild(el('h2', null, '#' + o.number + ' · ' + (items.length === 1 && count === 1 ? items[0].name : count + ' items')));
     head.appendChild(el('span', 'pill pill-' + o.status, statuses[o.status] || o.status));
     card.appendChild(head);
 
+    var list = el('ul', 'order-items');
+    items.forEach(function (i) {
+      list.appendChild(el('li', null, i.qty + ' × ' + i.name + ' (' + money(i.priceCents * i.qty) + ')'));
+    });
+    card.appendChild(list);
     var when = new Date(o.createdAt);
     line(card, 'Ordered', when.toLocaleString());
     line(card, 'Total', money(o.totalCents) + ' (item ' + money(o.subtotalCents) + ', shipping ' + money(o.shipping.cents) + ', tax ' + money(o.taxCents) + ')');
