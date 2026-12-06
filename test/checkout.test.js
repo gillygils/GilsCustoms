@@ -240,7 +240,11 @@ test('paying captures the PayPal order and records it', async () => {
 
   const cap = await shopPost('/api/shop/paypal/capture', { id });
   assert.strictEqual(cap.status, 200);
-  assert.strictEqual((await cap.json()).number, 1001);
+  const confirmed = await cap.json();
+  assert.strictEqual(confirmed.number, 1001);
+  assert.strictEqual(confirmed.email, 'pat@example.com');
+  assert.strictEqual(confirmed.order.totalCents, o.totalCents);
+  assert.strictEqual(confirmed.order.paypal, undefined);
   const keys = calls.filter((c) => c.url.endsWith('/capture')).map((c) => c.headers['paypal-request-id']);
   assert.strictEqual(new Set(keys).size, 2, 'each capture try has its own request id');
 
@@ -255,6 +259,14 @@ test('paying captures the PayPal order and records it', async () => {
     await new Promise((r) => setTimeout(r, 20));
   }
   assert.strictEqual(order.status, 'label');
+  // No SMTP in tests: the missed receipt is recorded, and resending says why.
+  for (let i = 0; i < 50 && !order.receipt; i++) {
+    await new Promise((r) => setTimeout(r, 20));
+    order = (await (await admin('GET', '/api/admin/orders')).json()).orders[0];
+  }
+  assert.match(order.receipt.error, /SMTP/);
+  const resend = await admin('POST', `/api/admin/orders/${order.id}/receipt`);
+  assert.strictEqual(resend.status, 502);
   assert.strictEqual(order.label.tracking, '9400TEST');
   assert.strictEqual(order.totalCents, o.totalCents);
   assert.strictEqual(calls.filter((c) => c.url === '/transactions/').pop().body.rate, 'r-pri');

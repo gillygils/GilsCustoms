@@ -337,17 +337,36 @@
       return sdk;
     };
 
-    var done = function (number) {
+    var done = function (d) {
       cart.set([]);
+      var o = d.order;
       var box = document.getElementById('c-done');
       box.textContent = '';
-      box.appendChild(el('h2', null, 'Thank you! Order #' + number + ' is confirmed.'));
-      box.appendChild(el('p', null, "A receipt is on its way to your email, and you'll get tracking once it ships."));
+      box.appendChild(el('h2', null, 'Thank you! Order #' + d.number + ' is confirmed.'));
+      box.appendChild(el('p', null, 'A receipt with these details is on its way to ' + d.email + ". You'll get tracking once it ships."));
+      if (o) {
+        var t = el('table', 'order-summary');
+        var rows = o.items.map(function (i) {
+          return [i.name + ' \u00d7 ' + i.qty, money(i.priceCents * i.qty)];
+        });
+        rows.push(['Shipping (' + o.shipping.label + ')', money(o.shipping.cents)]);
+        rows.push(['Sales tax', money(o.taxCents)]);
+        rows.push(['Total paid', money(o.totalCents)]);
+        rows.forEach(function (r, i) {
+          var tr = el('tr', i === rows.length - 1 ? 'total' : null);
+          tr.appendChild(el('td', null, r[0]));
+          tr.appendChild(el('td', null, r[1]));
+          t.appendChild(tr);
+        });
+        box.appendChild(t);
+        var to = o.to;
+        box.appendChild(el('p', 'muted', 'Shipping to ' + [to.name, to.street1, to.street2, to.city + ', ' + to.state + ' ' + to.zip].filter(Boolean).join(', ')));
+      }
       var p = el('p');
       var a = el('a', null, 'See your orders');
       a.href = '/account';
       p.appendChild(a);
-      p.appendChild(document.createTextNode(' any time by signing in with your email.'));
+      p.appendChild(document.createTextNode(' any time by signing in with ' + d.email + '.'));
       box.appendChild(p);
       ['cart-root', 'checkout', 'cart-empty'].forEach(function (id) {
         document.getElementById(id).hidden = true;
@@ -373,7 +392,7 @@
               say(status, 'Confirming your payment...', true);
               return api('POST', '/api/shop/paypal/capture', { id: data.orderID })
                 .then(function (d) {
-                  done(d.number);
+                  done(d);
                 })
                 .catch(function (err) {
                   if (err.retry) return actions.restart();

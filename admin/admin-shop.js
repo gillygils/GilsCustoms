@@ -62,6 +62,7 @@
     if (o.buyer.phone) contact.appendChild(document.createTextNode(' · ' + o.buyer.phone));
     line(card, 'Buyer', contact);
     line(card, 'Shipping', o.shipping.label);
+    line(card, 'Receipt', o.receipt && o.receipt.sentAt ? 'Emailed ' + new Date(o.receipt.sentAt).toLocaleString() : o.receipt && o.receipt.error ? 'NOT sent: ' + o.receipt.error : 'Not sent yet');
     line(card, 'PayPal', (o.paypal.payer ? o.paypal.payer + ' · ' : '') + 'capture ' + o.paypal.captureId);
 
     if (o.label && o.label.url) {
@@ -115,6 +116,24 @@
       });
       actions.appendChild(buy);
     }
+    var resend = el('button', 'btn btn-ghost btn-sm', o.receipt && o.receipt.sentAt ? 'Resend receipt' : 'Send receipt');
+    resend.type = 'button';
+    resend.addEventListener('click', function () {
+      resend.disabled = true;
+      say(status, 'Sending...', true);
+      api('POST', '/api/admin/orders/' + o.id + '/receipt')
+        .then(function (d) {
+          say(status, d.message, true);
+          resend.textContent = 'Resend receipt';
+        })
+        .catch(function (e) {
+          say(status, e.message, false);
+        })
+        .finally(function () {
+          resend.disabled = false;
+        });
+    });
+    actions.appendChild(resend);
     actions.appendChild(status);
     card.appendChild(actions);
     return card;
