@@ -217,6 +217,17 @@ Customers can sign in at `/account` (the person icon) with just their email: the
 
 The Reviews page (`/reviews`) shows published reviews with an average star rating. Customers can leave a review there (stars, vehicle, what you built, the review, up to 3 photos, and consent to show it). New reviews wait as **Waiting for approval**: you get an email, and nothing shows on the site until you publish it in the editor's **Reviews** tab (`/admin#reviews`), where you can also edit, hide or delete reviews and add ones customers sent you by text or DM. Tick **Show on the home page** on up to three to show them in a "What customers say" section on the home page (it only appears once at least one is ticked). The reviewer's email is kept for you and never shown. Reviews and their photos are stored in `data/reviews/`.
 
+### Quotes
+
+The editor's **Quotes** tab (`/admin#quotes`) builds quotes in the same format as the PDF quotes you send customers. Each quote has the customer (or leave the name empty to write it in), project title and description, lead time, date and valid-until, and line items in sections (Design & Build, Parts, Plating, Shipping, ...). Each section is either **paid at signing** or **paid before parts are ordered**; the payment schedule, totals and grand total work themselves out, and outbound shipping can show as TBD.
+
+- **PDF** makes the 2-page quote: items, payment schedule and grand total on page 1, terms and signature lines on page 2.
+- **Email to customer** sends the PDF with a short note (you get a copy) and marks it Sent. Set Accepted or Declined yourself.
+- **Duplicate** makes a revision with the next letter (GC-2026-1204-**B**).
+- **Terms** start from the default terms (`lib/quote-terms.js`), and each quote keeps its own copy, so editing one never changes a quote you already sent. Amounts like the parts total and the PayPal fee example are filled in automatically.
+
+Quotes are saved in `data/quotes.json`.
+
 ### Setting up the editor login
 
 The editor stays locked until you set a password. On the server:

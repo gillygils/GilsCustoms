@@ -10,6 +10,7 @@ const multer = require('multer');
 const nodemailer = require('nodemailer');
 const { createAuth, loadSecret } = require('./lib/admin-auth');
 const { createAccounts } = require('./lib/accounts');
+const { mountQuotes } = require('./lib/quotes');
 const { mountShop } = require('./lib/shop');
 const { mountReviews } = require('./lib/reviews');
 const { mountCheckout } = require('./lib/checkout');
@@ -439,6 +440,7 @@ shop.setCheckout(
     mail: { transporter, MAIL_TO, MAIL_FROM },
   }).checkoutSection
 );
+mountQuotes(app, { dataDir: DATA_DIR, auth, clean, EMAIL_RE, mail: { transporter, MAIL_TO, MAIL_FROM } });
 const reviews = mountReviews(app, {
   dataDir: DATA_DIR,
   auth,

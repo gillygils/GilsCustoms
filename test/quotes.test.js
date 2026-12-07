@@ -1,0 +1,153 @@
+'use strict';
+
+const { test, before, after } = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { hashPassword } = require('../lib/admin-auth');
+const { computeQuote, fillTokens } = require('../lib/quote-math');
+const { parseTerms } = require('../lib/quote-pdf');
+
+const PASSWORD = 'correct horse battery staple';
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gilscustoms-quotes-'));
+Object.assign(process.env, { DATA_DIR: dataDir, ADMIN_PASSWORD_HASH: hashPassword(PASSWORD) });
+delete process.env.SMTP_HOST;
+delete process.env.TURNSTILE_SECRET_KEY;
+
+const app = require('../server');
+let server;
+let base;
+let cookie = '';
+
+before(async () => {
+  server = app.listen(0);
+  await new Promise((r) => server.once('listening', r));
+  base = `http://127.0.0.1:${server.address().port}`;
+  const login = await fetch(`${base}/admin/login`, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: base, 'CF-Connecting-IP': '192.0.2.50' },
+    body: new URLSearchParams({ password: PASSWORD }),
+  });
+  cookie = login.headers.get('set-cookie').split(';')[0];
+});
+after(() => {
+  server.close();
+  fs.rmSync(dataDir, { recursive: true, force: true });
+});
+
+function admin(method, url, body) {
+  return fetch(base + url, {
+    method,
+    headers: { Cookie: cookie, Origin: base, 'X-GC-Admin': '1', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+}
+
+// The 512 TR fog light quote, as typed into the editor.
+const tony = {
+  customer: { name: 'Tony', email: 'tony@example.com', phone: '' },
+  title: '512 TR-Style Fog Light Build',
+  description: 'Custom fog light set built to match the 512 TR look.',
+  leadTime: '6-8 weeks',
+  date: '2026-12-05',
+  validUntil: '2027-01-04',
+  outboundTbd: true,
+  sections: [
+    { name: 'Design & Build', stage: 'signing', items: [{ name: 'Build fee (waived)', note: 'normally $750', qty: 1, unit: '0' }] },
+    {
+      name: 'Parts',
+      stage: 'parts',
+      items: [
+        { name: '3D printed housings', qty: 2, unit: '60' },
+        { name: '3D printed bezels', qty: 2, unit: '30' },
+        { name: 'Resin 3D printed blinker buckets', qty: 2, unit: '100' },
+        { name: 'Blinker LEDs', qty: 20, unit: '2.44' },
+        { name: 'Blinker LED drivers', qty: 4, unit: '4.38' },
+        { name: 'Blinker LED boards', qty: 1, unit: '80' },
+        { name: 'Donor fog lights (pair)', qty: 1, unit: '$150.00' },
+        { name: '', note: '', qty: 1, unit: '' }, // blank row is ignored
+      ],
+    },
+    { name: 'Plating (blinker buckets)', stage: 'parts', items: [{ name: 'Plating supplies', qty: 1, unit: '510' }] },
+    { name: 'Shipping', stage: 'parts', items: [{ name: 'Incoming parts shipping', qty: 1, unit: '125' }] },
+  ],
+};
+
+test('quotes need the editor login', async () => {
+  assert.strictEqual((await fetch(`${base}/api/admin/quotes`)).status, 401);
+  assert.strictEqual((await fetch(`${base}/admin/admin-quotes.js`)).status, 404);
+});
+
+let quote;
+test('a new quote starts from the default sections and terms', async () => {
+  const res = await admin('POST', '/api/admin/quotes', {});
+  assert.strictEqual(res.status, 201);
+  quote = (await res.json()).quote;
+  assert.match(quote.number, /^GC-\d{4}-\d{4}-A$/);
+  assert.deepStrictEqual(
+    quote.sections.map((s) => [s.name, s.stage]),
+    [
+      ['Design & Build', 'signing'],
+      ['Parts', 'parts'],
+      ['Shipping', 'parts'],
+    ]
+  );
+  assert.match(quote.terms, /## Acceptance/);
+});
+
+test('totals, payment schedule and terms match the 512 TR quote', async () => {
+  const res = await admin('PUT', `/api/admin/quotes/${quote.id}`, { ...tony, terms: quote.terms, paymentNote: quote.paymentNote, footnote: quote.footnote });
+  assert.strictEqual(res.status, 200);
+  quote = (await res.json()).quote;
+  assert.strictEqual(quote.sections[1].items.length, 7);
+  assert.strictEqual(quote.totals.grandCents, 131132);
+  assert.deepStrictEqual(
+    quote.totals.schedule.map((r) => [r.label, r.cents]),
+    [
+      ['Due at signing: design & build (waived)', 0],
+      ['Due before parts are ordered: parts, plating & shipping', 131132],
+      ['Outbound shipping: invoiced before the lights ship', null],
+    ]
+  );
+  const c = computeQuote(quote);
+  const terms = fillTokens(quote.terms, c.tokens);
+  assert.match(terms, /\*\*Parts, plating & shipping \(\$1,311\.32\)\*\*/);
+  assert.match(terms, /for example, \$45\.90 on the parts payment/);
+  assert.match(terms, /waived for this build/);
+  assert.strictEqual(parseTerms(terms).length, 12);
+
+  const bad = await admin('PUT', `/api/admin/quotes/${quote.id}`, { ...tony, sections: [{ name: 'Parts', items: [{ name: 'Thing', qty: 0, unit: 'abc' }] }] });
+  assert.strictEqual(bad.status, 400);
+});
+
+test('the PDF has the quote and terms pages', async () => {
+  const res = await admin('GET', `/api/admin/quotes/${quote.id}/pdf`);
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(res.headers.get('content-type'), 'application/pdf');
+  assert.match(res.headers.get('content-disposition'), /Gils_Customs_Quote_GC-\d{4}-\d{4}-A\.pdf/);
+  const pdf = Buffer.from(await res.arrayBuffer()).toString('latin1');
+  assert.ok(pdf.startsWith('%PDF-'));
+  assert.strictEqual((pdf.match(/\/Type \/Page\b/g) || []).length, 2);
+});
+
+test('duplicate makes the next letter; email needs SMTP', async () => {
+  const dup = await (await admin('POST', `/api/admin/quotes/${quote.id}/duplicate`)).json();
+  assert.match(dup.quote.number, /-[A-Z]$/);
+  assert.notStrictEqual(dup.quote.number, quote.number);
+  assert.strictEqual(dup.quote.status, 'draft');
+  assert.strictEqual(dup.quote.totals.grandCents, 131132);
+
+  // Same date -> next letter.
+  const again = await (await admin('PUT', `/api/admin/quotes/${dup.quote.id}`, { ...tony, date: '2026-12-05' })).json();
+  assert.strictEqual(again.quote.date, '2026-12-05');
+
+  assert.strictEqual((await admin('POST', `/api/admin/quotes/${quote.id}/email`, {})).status, 503);
+  assert.strictEqual((await admin('DELETE', `/api/admin/quotes/${dup.quote.id}`)).status, 200);
+  const list = await (await admin('GET', '/api/admin/quotes')).json();
+  assert.deepStrictEqual(
+    list.quotes.map((q) => q.id),
+    [quote.id]
+  );
+});

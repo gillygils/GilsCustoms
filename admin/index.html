@@ -19,6 +19,7 @@
       <a href="#products" role="tab" id="tab-btn-products">Products</a>
       <a href="#reviews" role="tab" id="tab-btn-reviews">Reviews <span class="count" id="pending-count" hidden></span></a>
       <a href="#orders" role="tab" id="tab-btn-orders">Orders <span class="count" id="order-count" hidden></span></a>
+      <a href="#quotes" role="tab" id="tab-btn-quotes">Quotes</a>
       <a href="#settings" role="tab" id="tab-btn-settings">Settings</a>
     </nav>
     <nav class="admin-links">
@@ -220,6 +221,79 @@
     </section>
   </main>
 
+  <main class="admin-main" id="tab-quotes" role="tabpanel" hidden>
+    <aside class="admin-list">
+      <div class="list-head">
+        <h1>Quotes</h1>
+        <button type="button" class="btn btn-primary btn-sm" id="q-new">+ New quote</button>
+      </div>
+      <input type="search" id="q-search" placeholder="Search customer, title or number" aria-label="Search quotes">
+      <p class="muted small" id="q-empty" hidden>No quotes yet. Click <strong>New quote</strong> to start one.</p>
+      <ul id="q-list"></ul>
+    </aside>
+
+    <section class="admin-editor" id="q-welcome">
+      <div class="form-card">
+        <h2>Build a quote</h2>
+        <p class="muted">Add the customer, the project, and the parts and fees in sections. Totals and the payment schedule work themselves out, and <strong>PDF</strong> makes the 2-page quote with your terms. <strong>Duplicate</strong> makes a revision (the next letter, like -B).</p>
+      </div>
+    </section>
+
+    <section class="admin-editor" id="q-editor" hidden>
+      <form id="q-form" class="form-card" novalidate autocomplete="off">
+        <div class="editor-head">
+          <h2 id="q-title-head">Quote</h2>
+          <select id="q-status" name="status" aria-label="Status"></select>
+        </div>
+
+        <h3>Customer</h3>
+        <div class="form-grid">
+          <div class="field"><label for="q-cname">Name</label><input id="q-cname" name="cname" maxlength="100" placeholder="Leave empty to write it in"></div>
+          <div class="field"><label for="q-cemail">Email</label><input id="q-cemail" name="cemail" type="email" maxlength="200"></div>
+          <div class="field"><label for="q-cphone">Phone</label><input id="q-cphone" name="cphone" maxlength="40"></div>
+          <div class="field"><label for="q-lead">Est. lead time</label><input id="q-lead" name="leadTime" maxlength="60" placeholder="e.g. 4-6 weeks"></div>
+        </div>
+
+        <h3>Project</h3>
+        <div class="form-grid">
+          <div class="field full"><label for="q-title">Title</label><input id="q-title" name="title" maxlength="150" placeholder="512 TR-Style Fog Light Build"></div>
+          <div class="field full"><label for="q-desc">Description</label><textarea id="q-desc" name="description" rows="3" maxlength="2000" placeholder="What's being built and how."></textarea></div>
+          <div class="field"><label for="q-date">Date</label><input id="q-date" name="date" type="date"></div>
+          <div class="field"><label for="q-valid">Valid until</label><input id="q-valid" name="validUntil" type="date"></div>
+        </div>
+
+        <h3>Line items</h3>
+        <div id="q-sections"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="q-add-section">+ Add section</button>
+
+        <div class="q-totals" id="q-totals"></div>
+
+        <h3>Payment &amp; notes</h3>
+        <div class="form-grid">
+          <label class="check full"><input type="checkbox" id="q-outbound" name="outboundTbd"> Outbound shipping billed separately (shows as TBD)</label>
+          <div class="field full"><label for="q-paynote">Payment methods line</label><input id="q-paynote" name="paymentNote" maxlength="150"></div>
+          <div class="field full"><label for="q-footnote">Note under the totals</label><textarea id="q-footnote" name="footnote" rows="2" maxlength="400"></textarea></div>
+          <div class="field full"><label for="q-notes">Private notes (not on the PDF)</label><textarea id="q-notes" name="notes" rows="2" maxlength="2000"></textarea></div>
+        </div>
+
+        <details class="q-terms">
+          <summary>Terms (page 2)</summary>
+          <p class="hint">"## " starts a numbered section, "- " a bullet, **bold** is bold. These fill in from the quote: {{partsTotal}}, {{partsLabel}}, {{partsPayPalFee}}, {{buildFeeTerms}}, {{signingTotal}}, {{grandTotal}}. Each quote keeps its own terms. <button type="button" class="link-btn" id="q-terms-reset">Reset to default terms</button></p>
+          <textarea id="q-terms" name="terms" rows="18" maxlength="20000" spellcheck="true"></textarea>
+        </details>
+
+        <div class="form-actions q-actions">
+          <button class="btn btn-primary" type="submit" id="q-save">Save</button>
+          <button class="btn btn-ghost" type="button" id="q-pdf">PDF</button>
+          <button class="btn btn-ghost" type="button" id="q-email">Email to customer</button>
+          <button class="btn btn-ghost" type="button" id="q-dup">Duplicate</button>
+          <button class="btn btn-ghost danger" type="button" id="q-delete">Delete</button>
+          <p class="form-status" id="q-status-msg" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+
   <main class="admin-main admin-single" id="tab-settings" role="tabpanel" hidden>
     <form class="admin-wide settings" id="settings-form" novalidate autocomplete="off">
       <h1>Settings</h1>
@@ -274,5 +348,6 @@
   <script src="/admin/admin.js" defer></script>
   <script src="/admin/admin-reviews.js" defer></script>
   <script src="/admin/admin-shop.js" defer></script>
+  <script src="/admin/admin-quotes.js" defer></script>
 </body>
 </html>
