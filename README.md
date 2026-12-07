@@ -166,6 +166,19 @@ Right now Wix runs your DNS (`ns14/ns15.wixdns.net`) and your email MX records p
 4. If Google Workspace is billed **through Wix**, check that it stays active (or move billing to Google directly) before cancelling the Wix plan.
 5. Once the new site loads at your domain, cancel the Wix premium plan.
 
+## Offline page (when the server is down)
+
+If the server loses power or internet, or the site crashes, a Cloudflare Worker shows a themed "Be right back" page with your email, Instagram and YouTube instead of Cloudflare's error page. The page lives at Cloudflare, so it works even when the server is completely off. It reloads itself once the site answers again. The free Workers plan (100,000 requests a day) is plenty.
+
+Setup (once):
+
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Create Worker**. Name it `gilscustoms-offline` and click **Deploy**.
+2. Click **Edit code**, delete what's there, paste the whole contents of `deploy/offline/worker.js`, and click **Deploy**.
+3. In the Worker: **Settings → Domains & Routes → Add → Route**. Zone `gilscustoms.com`, route `gilscustoms.com/*`. Under **Failure mode** pick **Fail open** (if the daily limit were ever hit, visitors just go straight to the site). Add a second route `www.gilscustoms.com/*`.
+4. Test it: on the server run `systemctl stop gilscustoms`, open the site (you should see the Be right back page), then `systemctl start gilscustoms`.
+
+To change the page, edit `deploy/offline/offline.html`, run `node scripts/build-offline-worker.js`, and paste the new `deploy/offline/worker.js` into the Worker again. The site marks its own responses with an `X-GC-Origin` header, so its normal error messages (like "couldn't get shipping rates") still show; only "server unreachable" errors get the offline page.
+
 ## Backups
 
 Everything worth backing up is in `data/` (form submissions, uploaded photos, products, reviews, orders, customer accounts and `settings.json`, which holds your PayPal and Shippo keys, so keep backups private). The site itself lives in git.

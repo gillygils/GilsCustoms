@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#07090d">
+  <title>Be right back | Gils Customs</title>
+  <style>
+    :root { --bg:#07090d; --surface:#10151d; --border:#232c39; --text:#eef3f8; --muted:#94a3b8; --accent:#2ccbff; --amber:#ff9400; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100vh; display: grid; place-items: center; padding: 2rem 1.25rem;
+      background: radial-gradient(ellipse at 50% 0%, rgba(44,203,255,.10), transparent 60%), var(--bg);
+      color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; text-align: center;
+    }
+    main { width: min(560px, 100%); }
+    .logo { width: 220px; max-width: 70%; height: auto; filter: drop-shadow(0 0 12px rgba(44,203,255,.35)); }
+    .drl { position: relative; height: 6px; width: 72%; margin: 1.75rem auto 2rem; border-radius: 6px; background: #12202b; overflow: hidden; }
+    .drl::after {
+      content: ""; position: absolute; inset: 0; border-radius: inherit;
+      background: linear-gradient(90deg, transparent, var(--accent), #e9fbff, var(--accent), transparent);
+      box-shadow: 0 0 18px var(--accent); animation: sweep 2.8s ease-in-out infinite;
+    }
+    @keyframes sweep { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
+    .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; margin: 0 0 .5rem; }
+    h1 { font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.15; margin: 0 0 1rem; letter-spacing: -.01em; }
+    p { color: #c4cfdb; margin: 0 0 1rem; }
+    .card { margin-top: 2rem; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+    .card h2 { font-size: 1.05rem; margin: 0 0 1rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-width: 220px;
+      padding: .8rem 1.4rem; border-radius: 999px; font-weight: 700; text-decoration: none;
+      background: var(--accent); color: #001018; box-shadow: 0 0 22px rgba(44,203,255,.35);
+    }
+    .links { display: flex; justify-content: center; flex-wrap: wrap; gap: .75rem 1.5rem; margin-top: 1.25rem; }
+    .links a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .links a:hover, .btn:hover { filter: brightness(1.1); }
+    .small { color: var(--muted); font-size: .85rem; margin-top: 1.75rem; }
+    @media (prefers-reduced-motion: reduce) { .drl::after { animation: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="__LOGO__" alt="Gils Customs" width="300" height="142">
+    <div class="drl" aria-hidden="true"></div>
+    <p class="eyebrow">Be right back</p>
+    <h1>The shop's lights are off for a moment</h1>
+    <p>The Gils Customs website can't be reached right now, most likely a power or internet outage at the shop. It'll be back on its own as soon as it's fixed.</p>
+    <p>Orders already placed are safe, and nothing you paid for is lost.</p>
+    <div class="card">
+      <h2>Need me in the meantime?</h2>
+      <a class="btn" href="mailto:david@gilscustoms.com">Email david@gilscustoms.com</a>
+      <div class="links">
+        <a href="https://www.instagram.com/gilscustoms/" rel="noopener">Instagram</a>
+        <a href="https://www.youtube.com/@GilsCustoms" rel="noopener">YouTube</a>
+      </div>
+    </div>
+    <p class="small">Try again in a few minutes. This page checks automatically and reloads when the site is back.</p>
+  </main>
+  <script>
+    // Check every 60 seconds; reload once the real site answers.
+    setInterval(function () {
+      fetch(location.href, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+        if (r.ok && r.headers.get('x-gc-offline') !== '1') location.reload();
+      }).catch(function () {});
+    }, 60000);
+  </script>
+</body>
+</html>

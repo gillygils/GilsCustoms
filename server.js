@@ -185,6 +185,12 @@ const app = express();
 app.disable('x-powered-by');
 // Behind Caddy / a tunnel, so trust the first proxy for the client IP.
 app.set('trust proxy', 1);
+// Marks every answer as coming from this server, so the Cloudflare offline
+// Worker (deploy/offline) can tell a real error page from "server unreachable".
+app.use((req, res, next) => {
+  res.set('X-GC-Origin', '1');
+  next();
+});
 
 app.use((req, res, next) => {
   res.set({
