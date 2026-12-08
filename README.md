@@ -234,6 +234,10 @@ The editor's **Quotes** tab (`/admin#quotes`) builds quotes in the same format a
 
 Quotes are saved in `data/quotes.json`.
 
+### Build gallery
+
+The editor's **Builds** tab is for write-ups of finished builds: title, vehicle, what you built, date, a short summary, the story, an optional YouTube link and up to 24 photos. **Drafts** are only visible to you (while logged in, the "Preview draft" link shows the page); **Published** builds appear at `/builds` and get their own page at `/builds/<name>`, which is added to the sitemap. A published build keeps its address even if you rename it. The gallery isn't in the site menu yet: add a `<li><a href="/builds">Builds</a></li>` to the menus in `public/*.html` when you're ready. Builds are stored in `data/builds/`.
+
 ### Setting up the editor login
 
 The editor stays locked until you set a password. On the server:
@@ -263,6 +267,8 @@ Visit `https://gilscustoms.com/admin`: Cloudflare asks for your email and sends 
 - `https://gilscustoms.com/sitemap.xml` lists every public page and each visible shop item with when it last changed. New or edited products show up in it automatically.
 - `https://gilscustoms.com/robots.txt` points search engines to the sitemap and keeps the editor, API, cart and account pages out.
 - Each public page has a canonical link (its one official address), so `www.`, tracking codes and the like don't count as duplicates. Set `SITE_URL` in `.env` only if the site moves to a different domain.
+
+- The home page tells Google who you are (name, logo, email, Instagram and YouTube), every public page has link-preview tags (the picture and title shown when a link is shared; item and build pages use their own first photo), and shop item and build pages have breadcrumbs (Home › Shop › Item).
 
 In Google Search Console: add `gilscustoms.com` as a **Domain** property (verify it with the DNS record Google gives you; Cloudflare can add it for you), then **Sitemaps → Add a new sitemap → `sitemap.xml` → Submit**. To speed up a page, paste its address into **URL inspection** and click **Request indexing**.
 

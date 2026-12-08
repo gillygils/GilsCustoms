@@ -20,6 +20,7 @@
       <a href="#reviews" role="tab" id="tab-btn-reviews">Reviews <span class="count" id="pending-count" hidden></span></a>
       <a href="#orders" role="tab" id="tab-btn-orders">Orders <span class="count" id="order-count" hidden></span></a>
       <a href="#quotes" role="tab" id="tab-btn-quotes">Quotes</a>
+      <a href="#builds" role="tab" id="tab-btn-builds">Builds</a>
       <a href="#settings" role="tab" id="tab-btn-settings">Settings</a>
     </nav>
     <nav class="admin-links">
@@ -306,6 +307,60 @@
     </section>
   </main>
 
+  <main class="admin-main" id="tab-builds" role="tabpanel" hidden>
+    <aside class="admin-list">
+      <div class="list-head">
+        <h1>Builds</h1>
+        <button type="button" class="btn btn-primary btn-sm" id="b-new">+ New build</button>
+      </div>
+      <p class="muted small" id="b-empty" hidden>No builds yet. Click <strong>New build</strong> to write up your first one.</p>
+      <ul id="b-list"></ul>
+      <p class="muted small">The gallery is at <a href="/builds" target="_blank" rel="noopener">/builds</a>. It isn't in the site menu yet; drafts are only visible to you.</p>
+    </aside>
+
+    <section class="admin-editor" id="b-welcome">
+      <div class="form-card">
+        <h2>Show off your builds</h2>
+        <p class="muted">Write up a finished build with photos: the vehicle, what you did, and how it turned out. Each one gets its own page that people can find on Google. Keep it as a <strong>Draft</strong> until it's ready, then set it to <strong>Published</strong>.</p>
+      </div>
+    </section>
+
+    <section class="admin-editor" id="b-editor" hidden>
+      <form id="b-form" class="form-card" novalidate>
+        <div class="editor-head">
+          <h2 id="b-head">New build</h2>
+          <a id="b-view" class="small" href="#" target="_blank" rel="noopener" hidden>View page &#8599;</a>
+        </div>
+        <div class="form-grid">
+          <div class="field full"><label for="b-title">Title <span class="req">*</span></label><input id="b-title" name="title" maxlength="120" required placeholder="e.g. 2003 GTI headlight redesign"></div>
+          <div class="field"><label for="b-vehicle">Vehicle</label><input id="b-vehicle" name="vehicle" maxlength="80" placeholder="e.g. 2003 VW Golf GTI"></div>
+          <div class="field"><label for="b-service">What you built</label><input id="b-service" name="service" maxlength="80" list="rv-services" placeholder="e.g. Headlight redesign"></div>
+          <div class="field"><label for="b-date">Finished</label><input id="b-date" name="date" type="date"></div>
+          <div class="field"><label for="b-status">Status</label><select id="b-status" name="status"><option value="draft">Draft: only you can see it</option><option value="published">Published: on the gallery page</option></select></div>
+          <div class="field full"><label for="b-summary">Short summary</label><textarea id="b-summary" name="summary" rows="2" maxlength="300" placeholder="One or two sentences. Shown on the gallery card and in Google results."></textarea></div>
+          <div class="field full"><label for="b-story">The build</label><textarea id="b-story" name="story" rows="10" maxlength="8000" placeholder="What the customer wanted, what you did, parts used, how it turned out. A blank line starts a new paragraph."></textarea></div>
+          <div class="field full"><label for="b-video">YouTube video (optional)</label><input id="b-video" name="video" maxlength="200" placeholder="https://youtu.be/..."></div>
+        </div>
+        <div class="photos">
+          <div class="photos-head">
+            <h3>Photos</h3>
+            <span class="muted small">The first photo is the cover. Up to 24, 8 at a time.</span>
+          </div>
+          <ul id="b-photo-grid" class="photo-grid"></ul>
+          <label class="drop" id="b-drop">
+            <input type="file" id="b-photos" accept="image/*" multiple>
+            <span id="b-drop-text"><strong>Add photos</strong>: click or drag them here</span>
+          </label>
+        </div>
+        <div class="editor-actions">
+          <button type="submit" class="btn btn-primary" id="b-save">Save</button>
+          <span class="form-status" id="b-status-msg" role="status" aria-live="polite"></span>
+          <button type="button" class="btn btn-ghost danger" id="b-delete" hidden>Delete build</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
   <main class="admin-main admin-single" id="tab-settings" role="tabpanel" hidden>
     <form class="admin-wide settings" id="settings-form" novalidate autocomplete="off">
       <h1>Settings</h1>
@@ -361,5 +416,6 @@
   <script src="/admin/admin-reviews.js" defer></script>
   <script src="/admin/admin-shop.js" defer></script>
   <script src="/admin/admin-quotes.js" defer></script>
+  <script src="/admin/admin-builds.js" defer></script>
 </body>
 </html>

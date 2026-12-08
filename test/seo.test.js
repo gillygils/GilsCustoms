@@ -71,3 +71,76 @@ test('pages say their one official address', async () => {
   // The shop pages reuse the contact page's layout but not its canonical link.
   assert.deepStrictEqual(await canon('/contact-us'), ['<link rel="canonical" href="https://gilscustoms.com/contact-us">']);
 });
+
+test('link previews, business details and breadcrumbs', async () => {
+  const home = await (await fetch(`${base}/`)).text();
+  assert.match(home, /"@type":"Organization","name":"Gils Customs"/);
+  assert.match(home, /"logo":"https:\/\/gilscustoms\.com\/img\/logo\.png"/);
+  assert.match(home, /"sameAs":\["https:\/\/www\.instagram\.com\/gilscustoms\/","https:\/\/www\.youtube\.com\/@GilsCustoms"\]/);
+  assert.strictEqual((home.match(/property="og:title"/g) || []).length, 1, 'one set of preview tags');
+  assert.strictEqual((await fetch(`${base}/img/logo.png`)).status, 200);
+
+  const faq = await (await fetch(`${base}/faq`)).text();
+  assert.match(faq, /<meta property="og:title" content="FAQ \| Gils Customs/);
+  assert.match(faq, /<meta property="og:url" content="https:\/\/gilscustoms\.com\/faq">/);
+  assert.match(faq, /<meta name="twitter:card" content="summary_large_image">/);
+  assert.doesNotMatch(faq, /"@type":"Organization"/);
+
+  const item = await (await fetch(`${base}/shop/halo-kit`)).text();
+  assert.match(item, /<meta property="og:type" content="product">/);
+  assert.match(item, /"@type":"BreadcrumbList".*"name":"Shop","item":"https:\/\/gilscustoms\.com\/shop"/);
+  assert.match(item, /"position":3,"name":"Halo Kit","item":"https:\/\/gilscustoms\.com\/shop\/halo-kit"/);
+});
+
+test('builds gallery: drafts stay private, published builds get a page and a sitemap entry', async () => {
+  // Empty gallery: page exists but isn't indexed or linked in the menu.
+  let page = await (await fetch(`${base}/builds`)).text();
+  assert.match(page, /Builds coming soon/);
+  assert.match(page, /noindex/);
+  assert.doesNotMatch(await (await fetch(`${base}/`)).text(), /href="\/builds"/, 'not in the menu yet');
+
+  assert.strictEqual((await fetch(`${base}/api/admin/builds`)).status, 401);
+  const bad = await admin('POST', '/api/admin/builds', { title: 'X', video: 'https://vimeo.com/123' });
+  assert.strictEqual(bad.status, 400);
+  const made = await admin('POST', '/api/admin/builds', {
+    title: '2003 GTI Headlight Redesign',
+    vehicle: '2003 VW Golf GTI',
+    service: 'Headlight redesign',
+    date: '2026-11-20',
+    summary: 'Bi-LED projectors with custom <b>halos</b>.',
+    story: 'First paragraph.\n\nSecond paragraph.',
+    video: 'https://youtu.be/dQw4w9WgXcQ',
+  });
+  assert.strictEqual(made.status, 201);
+  const build = (await made.json()).build;
+  assert.strictEqual(build.status, 'draft');
+  assert.strictEqual(build.slug, '2003-gti-headlight-redesign');
+
+  // Draft: hidden from visitors, previewable by you.
+  assert.strictEqual((await fetch(`${base}/builds/${build.slug}`)).status, 404);
+  const preview = await fetch(`${base}/builds/${build.slug}`, { headers: { Cookie: cookie } });
+  assert.strictEqual(preview.status, 200);
+  assert.match(await preview.text(), /Draft preview/);
+  assert.doesNotMatch(await (await fetch(`${base}/sitemap.xml`)).text(), /builds/);
+
+  await admin('PUT', `/api/admin/builds/${build.id}`, { ...build, status: 'published', images: [] });
+  page = await (await fetch(`${base}/builds`)).text();
+  assert.doesNotMatch(page, /noindex/);
+  assert.match(page, /2003 GTI Headlight Redesign/);
+  assert.match(page, /2003 VW Golf GTI &middot; Headlight redesign/);
+  const one = await (await fetch(`${base}/builds/${build.slug}`)).text();
+  assert.match(one, /<p>First paragraph\.<\/p>\s*<p>Second paragraph\.<\/p>/);
+  assert.match(one, /Bi-LED projectors with custom &lt;b&gt;halos&lt;\/b&gt;\./);
+  assert.match(one, /youtube\.com\/watch\?v=dQw4w9WgXcQ/);
+  assert.match(one, /"@type":"Article"/);
+  assert.match(one, /<link rel="canonical" href="https:\/\/gilscustoms\.com\/builds\/2003-gti-headlight-redesign">/);
+  const xml = await (await fetch(`${base}/sitemap.xml`)).text();
+  assert.match(xml, /<loc>https:\/\/gilscustoms\.com\/builds<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/gilscustoms\.com\/builds\/2003-gti-headlight-redesign<\/loc>/);
+
+  // Renaming a published build keeps its address (links and Google keep working).
+  const renamed = await (await admin('PUT', `/api/admin/builds/${build.id}`, { ...build, title: 'GTI Projector Build', status: 'published', images: [] })).json();
+  assert.strictEqual(renamed.build.slug, build.slug);
+  assert.strictEqual((await admin('DELETE', `/api/admin/builds/${build.id}`)).status, 200);
+  assert.strictEqual((await fetch(`${base}/builds/${build.slug}`)).status, 404);
+});

@@ -11,6 +11,7 @@ const nodemailer = require('nodemailer');
 const { createAuth, loadSecret } = require('./lib/admin-auth');
 const { createAccounts } = require('./lib/accounts');
 const { mountQuotes } = require('./lib/quotes');
+const { mountBuilds } = require('./lib/builds');
 const { mountShop } = require('./lib/shop');
 const { mountReviews } = require('./lib/reviews');
 const { mountCheckout } = require('./lib/checkout');
@@ -381,6 +382,52 @@ function applyTurnstile(html) {
 // The site's public address, for canonical links and the sitemap.
 const SITE_URL = (process.env.SITE_URL || 'https://gilscustoms.com').replace(/\/+$/, '');
 const canonical = (urlPath) => `<link rel="canonical" href="${SITE_URL}${urlPath}">`;
+const DEFAULT_IMAGE = '/img/banner.jpg';
+const ldScript = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+
+// Everything search engines and link previews read from a page's <head>:
+// canonical link, Open Graph / Twitter card tags, and breadcrumbs.
+// title and description arrive already HTML-escaped.
+function seoHead({ path: urlPath, title, description, image, type = 'website', breadcrumbs }) {
+  const url = SITE_URL + urlPath;
+  const img = /^https?:/.test(image || '') ? image : SITE_URL + (image || DEFAULT_IMAGE);
+  const tags = [
+    canonical(urlPath),
+    `<meta property="og:site_name" content="Gils Customs">`,
+    `<meta property="og:type" content="${type}">`,
+    `<meta property="og:url" content="${escapeHtml(url)}">`,
+    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:description" content="${description}">`,
+    `<meta property="og:image" content="${escapeHtml(img)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+  ];
+  if (breadcrumbs && breadcrumbs.length) {
+    tags.push(
+      ldScript({
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE_URL + p })),
+      })
+    );
+  }
+  return tags.map((t) => `  ${t}\n`).join('');
+}
+
+// Who you are, for Google: shown on the home page.
+const ORGANIZATION = ldScript([
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Gils Customs',
+    url: `${SITE_URL}/`,
+    logo: `${SITE_URL}/img/logo.png`,
+    image: `${SITE_URL}${DEFAULT_IMAGE}`,
+    email: MAIL_TO,
+    description: 'Custom headlight and taillight builds, projector retrofits, RGB and sequential lighting, and custom LED PCB design. Built to order and shipped nationwide.',
+    sameAs: ['https://www.instagram.com/gilscustoms/', 'https://www.youtube.com/@GilsCustoms'],
+  },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Gils Customs', url: `${SITE_URL}/` },
+]);
 // Static pages that belong in search results (thanks and 404 don't).
 const INDEXED_PAGES = ['index', 'service', 'pricing', 'faq', 'contact-us', 'privacy'];
 
@@ -391,13 +438,23 @@ for (const file of fs.readdirSync(PUBLIC_DIR)) {
   for (const asset of VERSIONED_ASSETS) html = html.split(`/${asset}"`).join(`/${asset}?v=${ASSET_VERSION}"`);
   pages.set(file.slice(0, -'.html'.length), applyTurnstile(html));
 }
+// Each page's own title and description, reused for link previews.
+const pageMeta = new Map(
+  [...pages].map(([name, html]) => [
+    name,
+    {
+      title: (html.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || 'Gils Customs',
+      description: (html.match(/<meta name="description" content="([^"]*)">/) || [])[1] || '',
+    },
+  ])
+);
 
 // Pages built by the server (the shop) reuse the contact page's header and
 // footer. Values go in through replacer functions so a "$" in a product name
 // can't be read as a replacement pattern.
 const [shellHead, shellRest] = pages.get('contact-us').split('<main id="main">');
 const shellFoot = shellRest.split('</main>')[1];
-function shell({ title, description, body, current, noindex, path: urlPath }) {
+function shell({ title, description, body, current, noindex, path: urlPath, image, type, breadcrumbs }) {
   let head = shellHead
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${title}</title>`)
     .replace(
@@ -408,7 +465,7 @@ function shell({ title, description, body, current, noindex, path: urlPath }) {
     .replace(/\n\s*<link rel="stylesheet" href="\/css\/pricing\.css[^"]*">/, '')
     .replace(
       '</head>',
-      () => `  <link rel="stylesheet" href="/css/shop.css?v=${ASSET_VERSION}">\n${urlPath && !noindex ? `  ${canonical(urlPath)}\n` : ''}</head>`
+      () => `  <link rel="stylesheet" href="/css/shop.css?v=${ASSET_VERSION}">\n${urlPath && !noindex ? seoHead({ path: urlPath, title, description, image, type, breadcrumbs }) : ''}</head>`
     );
   if (current) head = head.replace(`<a href="${current}">`, () => `<a href="${current}" aria-current="page">`);
   const foot = shellFoot
@@ -448,6 +505,7 @@ const checkout = mountCheckout(app, {
   mail: { transporter, MAIL_TO, MAIL_FROM },
 });
 shop.setCheckout(checkout.checkoutSection);
+const builds = mountBuilds(app, { dataDir: DATA_DIR, auth, shell, escapeHtml, clean });
 mountQuotes(app, { dataDir: DATA_DIR, auth, clean, EMAIL_RE, mail: { transporter, MAIL_TO, MAIL_FROM } });
 const reviews = mountReviews(app, {
   getProduct: (id) => shop.store.get(id) || null,
@@ -481,7 +539,11 @@ const YEAR = 'public, max-age=31536000, immutable';
 function sendPage(res, name, status = 200) {
   let html = pages.get(name);
   if (name === 'index') html = html.replace('<!-- FEATURED_REVIEWS -->', () => reviews.homeSection());
-  if (status === 200 && INDEXED_PAGES.includes(name)) html = html.replace('</head>', () => `  ${canonical(name === 'index' ? '/' : `/${name}`)}\n</head>`);
+  if (status === 200 && INDEXED_PAGES.includes(name)) {
+    const { title, description } = pageMeta.get(name);
+    const head = seoHead({ path: name === 'index' ? '/' : `/${name}`, title, description }) + (name === 'index' ? `  ${ORGANIZATION}\n` : '');
+    html = html.replace('</head>', () => `${head}</head>`);
+  }
   res
     .status(status)
     .set('Cache-Control', status !== 200 ? 'no-store' : name === 'index' ? HOME_CACHE : PAGE_CACHE)
@@ -517,6 +579,12 @@ app.get('/sitemap.xml', (req, res) => {
     { loc: '/reviews', lastmod: newest(reviews.store.all().filter((r) => r.status === 'published' && !r.product).map((r) => r.date)) || fileDate('index') },
     ...visible.map((p) => ({ loc: `/shop/${encodeURIComponent(p.slug)}`, lastmod: day(p.updatedAt || p.createdAt) })),
   ];
+  // The build gallery, once something is published there.
+  const done = builds.published();
+  if (done.length) {
+    urls.push({ loc: '/builds', lastmod: newest(done.map((b) => day(b.updatedAt))) });
+    urls.push(...done.map((b) => ({ loc: `/builds/${encodeURIComponent(b.slug)}`, lastmod: day(b.updatedAt) })));
+  }
   const xml =
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     urls.map((u) => `  <url><loc>${escapeHtml(SITE_URL + u.loc)}</loc><lastmod>${u.lastmod}</lastmod></url>`).join('\n') +

@@ -793,3 +793,71 @@
   margin: -0.25rem 0 0.5rem;
   text-decoration: none;
 }
+
+/* Build gallery */
+.build-summary {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin: 0.35rem 0 0;
+}
+.build-head {
+  margin: 1rem 0 1.5rem;
+}
+.build-head h1 {
+  margin: 0.25rem 0;
+}
+.build-gallery {
+  max-width: 980px;
+}
+.build-story {
+  max-width: 760px;
+  margin-top: 2rem;
+}
+.build-story p {
+  color: #c4cfdb;
+}
+.build-video {
+  position: relative;
+  display: block;
+  max-width: 480px;
+  margin: 2rem 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.build-video img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.build-video span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.75rem 1rem;
+  background: rgba(7, 9, 13, 0.85);
+  color: var(--text);
+  font-weight: 600;
+}
+.build-cta {
+  margin-top: 3rem;
+  padding: 1.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+}
+.build-cta h2 {
+  margin-top: 0;
+}
+.build-cta .btn {
+  margin: 0.25rem 0.5rem 0 0;
+}
+.build-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.build-grid .product-thumb {
+  aspect-ratio: 4 / 3;
+}

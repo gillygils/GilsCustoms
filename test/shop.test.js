@@ -171,7 +171,7 @@ test('shows the product on the shop, safely escaped', async () => {
   assert.match(page, /<p>Line one<br>line two<\/p>/);
   assert.match(page, /&lt;b&gt;Second&lt;\/b&gt; paragraph/);
   assert.match(page, /max="2"/, 'quantity is capped at the stock');
-  const ld = page.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1];
+  const ld = [...page.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map((m) => m[1]).find((j) => j.includes('"Product"'));
   assert.doesNotMatch(ld, /<\/script>|<script/);
   assert.strictEqual(JSON.parse(ld).offers.price, '1049.99');
 });
