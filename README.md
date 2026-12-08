@@ -258,6 +258,14 @@ This adds a second lock: Cloudflare emails you a one-time code before anyone can
 
 Visit `https://gilscustoms.com/admin`: Cloudflare asks for your email and sends a code, then the site's own password login appears.
 
+## Search engines (Google Search Console)
+
+- `https://gilscustoms.com/sitemap.xml` lists every public page and each visible shop item with when it last changed. New or edited products show up in it automatically.
+- `https://gilscustoms.com/robots.txt` points search engines to the sitemap and keeps the editor, API, cart and account pages out.
+- Each public page has a canonical link (its one official address), so `www.`, tracking codes and the like don't count as duplicates. Set `SITE_URL` in `.env` only if the site moves to a different domain.
+
+In Google Search Console: add `gilscustoms.com` as a **Domain** property (verify it with the DNS record Google gives you; Cloudflare can add it for you), then **Sitemaps → Add a new sitemap → `sitemap.xml` → Submit**. To speed up a page, paste its address into **URL inspection** and click **Request indexing**.
+
 ## Spam protection (Cloudflare Turnstile)
 
 The contact forms use a hidden honeypot field, a minimum fill time, a per-visitor rate limit and Cloudflare Turnstile.

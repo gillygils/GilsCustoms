@@ -378,6 +378,12 @@ function applyTurnstile(html) {
     : html.replace(/\s*<div class="cf-turnstile"[^>]*><\/div>/g, '');
 }
 
+// The site's public address, for canonical links and the sitemap.
+const SITE_URL = (process.env.SITE_URL || 'https://gilscustoms.com').replace(/\/+$/, '');
+const canonical = (urlPath) => `<link rel="canonical" href="${SITE_URL}${urlPath}">`;
+// Static pages that belong in search results (thanks and 404 don't).
+const INDEXED_PAGES = ['index', 'service', 'pricing', 'faq', 'contact-us', 'privacy'];
+
 const pages = new Map();
 for (const file of fs.readdirSync(PUBLIC_DIR)) {
   if (!file.endsWith('.html')) continue;
@@ -391,7 +397,7 @@ for (const file of fs.readdirSync(PUBLIC_DIR)) {
 // can't be read as a replacement pattern.
 const [shellHead, shellRest] = pages.get('contact-us').split('<main id="main">');
 const shellFoot = shellRest.split('</main>')[1];
-function shell({ title, description, body, current, noindex }) {
+function shell({ title, description, body, current, noindex, path: urlPath }) {
   let head = shellHead
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${title}</title>`)
     .replace(
@@ -400,7 +406,10 @@ function shell({ title, description, body, current, noindex }) {
     )
     .replace(' aria-current="page"', '')
     .replace(/\n\s*<link rel="stylesheet" href="\/css\/pricing\.css[^"]*">/, '')
-    .replace('</head>', () => `  <link rel="stylesheet" href="/css/shop.css?v=${ASSET_VERSION}">\n</head>`);
+    .replace(
+      '</head>',
+      () => `  <link rel="stylesheet" href="/css/shop.css?v=${ASSET_VERSION}">\n${urlPath && !noindex ? `  ${canonical(urlPath)}\n` : ''}</head>`
+    );
   if (current) head = head.replace(`<a href="${current}">`, () => `<a href="${current}" aria-current="page">`);
   const foot = shellFoot
     .replace(/\n\s*<script src="\/js\/pricing\.js[^"]*" defer><\/script>/, '')
@@ -472,6 +481,7 @@ const YEAR = 'public, max-age=31536000, immutable';
 function sendPage(res, name, status = 200) {
   let html = pages.get(name);
   if (name === 'index') html = html.replace('<!-- FEATURED_REVIEWS -->', () => reviews.homeSection());
+  if (status === 200 && INDEXED_PAGES.includes(name)) html = html.replace('</head>', () => `  ${canonical(name === 'index' ? '/' : `/${name}`)}\n</head>`);
   res
     .status(status)
     .set('Cache-Control', status !== 200 ? 'no-store' : name === 'index' ? HOME_CACHE : PAGE_CACHE)
@@ -484,6 +494,35 @@ function sendPage(res, name, status = 200) {
 app.post('/pricing', (req, res) => res.redirect(303, '/pricing#send'));
 app.get(/^\/(.+)\.html$/, (req, res) => res.redirect(301, req.params[0] === 'index' ? '/' : `/${req.params[0]}`));
 app.get('/', (req, res) => sendPage(res, 'index'));
+
+// ---- For search engines -------------------------------------------------------
+
+app.get('/robots.txt', (req, res) => {
+  res
+    .set('Cache-Control', PAGE_CACHE)
+    .type('text/plain')
+    .send(['User-agent: *', 'Disallow: /admin', 'Disallow: /api/', 'Disallow: /cart', 'Disallow: /account', 'Disallow: /thanks', '', `Sitemap: ${SITE_URL}/sitemap.xml`, ''].join('\n'));
+});
+
+// Every public page, plus each shop item, with when it last changed. New
+// products appear here automatically.
+app.get('/sitemap.xml', (req, res) => {
+  const day = (d) => new Date(d).toISOString().slice(0, 10);
+  const fileDate = (name) => day(fs.statSync(path.join(PUBLIC_DIR, `${name}.html`)).mtime);
+  const visible = shop.store.all().filter((p) => p.status !== 'hidden');
+  const newest = (dates) => dates.filter(Boolean).sort().pop();
+  const urls = [
+    ...INDEXED_PAGES.map((name) => ({ loc: name === 'index' ? '/' : `/${name}`, lastmod: fileDate(name) })),
+    { loc: '/shop', lastmod: newest(visible.map((p) => day(p.updatedAt || p.createdAt))) || fileDate('index') },
+    { loc: '/reviews', lastmod: newest(reviews.store.all().filter((r) => r.status === 'published' && !r.product).map((r) => r.date)) || fileDate('index') },
+    ...visible.map((p) => ({ loc: `/shop/${encodeURIComponent(p.slug)}`, lastmod: day(p.updatedAt || p.createdAt) })),
+  ];
+  const xml =
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    urls.map((u) => `  <url><loc>${escapeHtml(SITE_URL + u.loc)}</loc><lastmod>${u.lastmod}</lastmod></url>`).join('\n') +
+    '\n</urlset>\n';
+  res.set('Cache-Control', 'public, max-age=0, s-maxage=3600, must-revalidate').type('application/xml').send(xml);
+});
 app.get('/:page', (req, res, next) => {
   const name = req.params.page;
   if (name === 'index' || name === '404' || !pages.has(name)) return next();
