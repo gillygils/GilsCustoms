@@ -678,3 +678,56 @@
   -webkit-appearance: none;
   margin: 0;
 }
+
+/* Pages */
+.pages-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.pages-table th {
+  text-align: left;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0 0.75rem 0.5rem 0;
+}
+.pages-table td {
+  padding: 0.55rem 0.75rem 0.55rem 0;
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+}
+.pages-table td:first-child a {
+  font-weight: 600;
+}
+.pages-table input[type='checkbox'] {
+  width: auto;
+  transform: scale(1.2);
+  accent-color: var(--accent);
+}
+.pages-table select,
+.pages-table input[type='password'] {
+  width: 100%;
+  min-width: 9rem;
+}
+@media (max-width: 640px) {
+  .pages-table thead {
+    display: none;
+  }
+  .pages-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.4rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .pages-table td {
+    border: 0;
+    padding: 0;
+  }
+  .pages-table td:nth-child(3),
+  .pages-table td:nth-child(4) {
+    grid-column: 1 / -1;
+  }
+}

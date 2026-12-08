@@ -430,7 +430,7 @@
   // ---- Tabs (#products / #reviews) ----------------------------------------
 
   function showTab() {
-    var tabs = ['products', 'reviews', 'orders', 'quotes', 'builds', 'settings'];
+    var tabs = ['products', 'reviews', 'orders', 'quotes', 'builds', 'pages', 'settings'];
     var tab = location.hash.slice(1);
     if (tabs.indexOf(tab) < 0) tab = 'products';
     tabs.forEach(function (t) {

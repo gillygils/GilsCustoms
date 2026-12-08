@@ -12,6 +12,7 @@ const { createAuth, loadSecret } = require('./lib/admin-auth');
 const { createAccounts } = require('./lib/accounts');
 const { mountQuotes } = require('./lib/quotes');
 const { mountBuilds } = require('./lib/builds');
+const { createPages, PAGES } = require('./lib/pages');
 const { mountShop } = require('./lib/shop');
 const { mountReviews } = require('./lib/reviews');
 const { mountCheckout } = require('./lib/checkout');
@@ -471,12 +472,18 @@ function shell({ title, description, body, current, noindex, path: urlPath, imag
   const foot = shellFoot
     .replace(/\n\s*<script src="\/js\/pricing\.js[^"]*" defer><\/script>/, '')
     .replace('</body>', () => `  <script src="/js/shop.js?v=${ASSET_VERSION}" defer></script>\n</body>`);
-  return applyTurnstile(`${head}<main id="main">${body}\n  </main>${foot}`);
+  const currentKey = (PAGES.find((p) => p.path === current) || {}).key;
+  return applyTurnstile(sitePages.applyNav(`${head}<main id="main">${body}\n  </main>${foot}`, currentKey));
 }
 
 const auth = createAuth({ dataDir: DATA_DIR, passwordHash: process.env.ADMIN_PASSWORD_HASH, clientIp });
 if (!auth.enabled) console.warn('[admin] ADMIN_PASSWORD_HASH is not set: the shop editor stays locked. Run npm run set-admin-password.');
 const settings = createSettings(DATA_DIR);
+// Pages tab: menu on/off, hidden or password-locked pages. The guard runs
+// before every page route below.
+const sitePages = createPages({ dataDir: DATA_DIR, auth, shell, escapeHtml, clientIp, secret: loadSecret(DATA_DIR) });
+app.use(sitePages.guard((res) => sendPage(res, '404', 404)));
+sitePages.mount(app);
 const shop = mountShop(app, {
   dataDir: DATA_DIR,
   auth,
@@ -537,7 +544,7 @@ const HOME_CACHE = 'public, max-age=0, s-maxage=300, must-revalidate';
 const YEAR = 'public, max-age=31536000, immutable';
 
 function sendPage(res, name, status = 200) {
-  let html = pages.get(name);
+  let html = sitePages.applyNav(pages.get(name), name);
   if (name === 'index') html = html.replace('<!-- FEATURED_REVIEWS -->', () => reviews.homeSection());
   if (status === 200 && INDEXED_PAGES.includes(name)) {
     const { title, description } = pageMeta.get(name);
@@ -574,14 +581,19 @@ app.get('/sitemap.xml', (req, res) => {
   const visible = shop.store.all().filter((p) => p.status !== 'hidden');
   const newest = (dates) => dates.filter(Boolean).sort().pop();
   const urls = [
-    ...INDEXED_PAGES.map((name) => ({ loc: name === 'index' ? '/' : `/${name}`, lastmod: fileDate(name) })),
-    { loc: '/shop', lastmod: newest(visible.map((p) => day(p.updatedAt || p.createdAt))) || fileDate('index') },
-    { loc: '/reviews', lastmod: newest(reviews.store.all().filter((r) => r.status === 'published' && !r.product).map((r) => r.date)) || fileDate('index') },
-    ...visible.map((p) => ({ loc: `/shop/${encodeURIComponent(p.slug)}`, lastmod: day(p.updatedAt || p.createdAt) })),
+    ...INDEXED_PAGES.filter(sitePages.isPublic).map((name) => ({ loc: name === 'index' ? '/' : `/${name}`, lastmod: fileDate(name) })),
   ];
+  // Hidden or password pages stay out.
+  if (sitePages.isPublic('shop')) {
+    urls.push({ loc: '/shop', lastmod: newest(visible.map((p) => day(p.updatedAt || p.createdAt))) || fileDate('index') });
+    urls.push(...visible.map((p) => ({ loc: `/shop/${encodeURIComponent(p.slug)}`, lastmod: day(p.updatedAt || p.createdAt) })));
+  }
+  if (sitePages.isPublic('reviews')) {
+    urls.push({ loc: '/reviews', lastmod: newest(reviews.store.all().filter((r) => r.status === 'published' && !r.product).map((r) => r.date)) || fileDate('index') });
+  }
   // The build gallery, once something is published there.
   const done = builds.published();
-  if (done.length) {
+  if (done.length && sitePages.isPublic('builds')) {
     urls.push({ loc: '/builds', lastmod: newest(done.map((b) => day(b.updatedAt))) });
     urls.push(...done.map((b) => ({ loc: `/builds/${encodeURIComponent(b.slug)}`, lastmod: day(b.updatedAt) })));
   }

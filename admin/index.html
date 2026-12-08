@@ -21,6 +21,7 @@
       <a href="#orders" role="tab" id="tab-btn-orders">Orders <span class="count" id="order-count" hidden></span></a>
       <a href="#quotes" role="tab" id="tab-btn-quotes">Quotes</a>
       <a href="#builds" role="tab" id="tab-btn-builds">Builds</a>
+      <a href="#pages" role="tab" id="tab-btn-pages">Pages</a>
       <a href="#settings" role="tab" id="tab-btn-settings">Settings</a>
     </nav>
     <nav class="admin-links">
@@ -315,7 +316,7 @@
       </div>
       <p class="muted small" id="b-empty" hidden>No builds yet. Click <strong>New build</strong> to write up your first one.</p>
       <ul id="b-list"></ul>
-      <p class="muted small">The gallery is at <a href="/builds" target="_blank" rel="noopener">/builds</a>. It isn't in the site menu yet; drafts are only visible to you.</p>
+      <p class="muted small">The gallery is at <a href="/builds" target="_blank" rel="noopener">/builds</a>. Put it in the site menu from the <a href="#pages">Pages</a> tab when you're ready. Drafts are only visible to you.</p>
     </aside>
 
     <section class="admin-editor" id="b-welcome">
@@ -359,6 +360,34 @@
         </div>
       </form>
     </section>
+  </main>
+
+  <main class="admin-main admin-single" id="tab-pages" role="tabpanel" hidden>
+    <form class="admin-wide" id="pages-form" novalidate autocomplete="off">
+      <h1>Pages</h1>
+      <p class="muted">Choose which pages are in the menu, and who can open each one. <strong>Hidden</strong> pages show "page not found" to visitors. <strong>Password</strong> pages ask for a password first (handy if someone bookmarked it). You always see every page while logged in here.</p>
+      <div class="form-card">
+        <table class="pages-table">
+          <thead><tr><th>Page</th><th>In menu</th><th>Who can open it</th><th>Password</th></tr></thead>
+          <tbody id="pages-rows"></tbody>
+        </table>
+      </div>
+
+      <div class="form-card">
+        <h2>Show changes right away (optional)</h2>
+        <p class="muted">Cloudflare keeps copies of pages for up to an hour. Add an API token and your changes here clear that copy automatically when you save. Cloudflare dashboard &rarr; My Profile &rarr; API Tokens &rarr; Create Token &rarr; "Custom token" with permission <strong>Zone &rarr; Cache Purge &rarr; Purge</strong> for gilscustoms.com. The Zone ID is on the gilscustoms.com Overview page (right side).</p>
+        <div class="form-grid">
+          <div class="field"><label for="cf-zone">Zone ID</label><input id="cf-zone" name="zoneId" maxlength="64" spellcheck="false"></div>
+          <div class="field"><label for="cf-token">API token</label><input id="cf-token" name="token" type="password" maxlength="200" spellcheck="false" autocomplete="new-password"><p class="hint" id="cf-token-hint">Not saved yet.</p></div>
+        </div>
+        <div class="form-actions"><button type="button" class="btn btn-ghost btn-sm" id="cf-purge">Clear Cloudflare cache now</button><p class="form-status" id="cf-status"></p></div>
+      </div>
+
+      <div class="form-actions sticky-save">
+        <button class="btn btn-primary" type="submit" id="pages-save">Save</button>
+        <p class="form-status" id="pages-status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
   </main>
 
   <main class="admin-main admin-single" id="tab-settings" role="tabpanel" hidden>
@@ -417,5 +446,6 @@
   <script src="/admin/admin-shop.js" defer></script>
   <script src="/admin/admin-quotes.js" defer></script>
   <script src="/admin/admin-builds.js" defer></script>
+  <script src="/admin/admin-pages.js" defer></script>
 </body>
 </html>

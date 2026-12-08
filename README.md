@@ -236,7 +236,18 @@ Quotes are saved in `data/quotes.json`.
 
 ### Build gallery
 
-The editor's **Builds** tab is for write-ups of finished builds: title, vehicle, what you built, date, a short summary, the story, an optional YouTube link and up to 24 photos. **Drafts** are only visible to you (while logged in, the "Preview draft" link shows the page); **Published** builds appear at `/builds` and get their own page at `/builds/<name>`, which is added to the sitemap. A published build keeps its address even if you rename it. The gallery isn't in the site menu yet: add a `<li><a href="/builds">Builds</a></li>` to the menus in `public/*.html` when you're ready. Builds are stored in `data/builds/`.
+The editor's **Builds** tab is for write-ups of finished builds: title, vehicle, what you built, date, a short summary, the story, an optional YouTube link and up to 24 photos. **Drafts** are only visible to you (while logged in, the "Preview draft" link shows the page); **Published** builds appear at `/builds` and get their own page at `/builds/<name>`, which is added to the sitemap. A published build keeps its address even if you rename it. Put it in the site menu from the **Pages** tab when you're ready. Builds are stored in `data/builds/`.
+
+### Pages: menu, hidden and password pages
+
+The editor's **Pages** tab lists every page (Home, Services, Pricing, FAQ, Shop, Reviews, Builds, Contact, Privacy). For each one:
+
+- **In menu**: whether it's in the header menu (and the footer's page list). Contact and Privacy are always in the footer unless hidden.
+- **Who can open it**: **Everyone**; **Hidden** (visitors get "page not found", it leaves the menu and the sitemap); or **Password** (visitors see a password screen; the right password lets that browser in for 30 days, and setting a new password ends every earlier pass). Shop also covers every item page, and Builds every build page. The home page is always open.
+
+You always see every page while logged in to the editor. Hidden and password pages are never cached by Cloudflare. Pricing is where the contact forms send people to pick a service, so keep it open.
+
+Cloudflare keeps copies of public pages for up to an hour, so a change shows for everyone after that, or right away if you purge the cache. To have saving do that for you, add a Cloudflare API token (permission Zone → Cache Purge → Purge, for gilscustoms.com) and your Zone ID in the same tab. Settings are stored in `data/pages.json`.
 
 ### Setting up the editor login
 
