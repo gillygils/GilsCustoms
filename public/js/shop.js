@@ -666,6 +666,16 @@
   }
 
   // After a review is sent, say it shows once approved
+  // Item page: the spam check can't finish while "Write a review" is closed,
+  // so start it fresh when it's opened.
+  var writeReview = document.querySelector('.write-review');
+  if (writeReview) {
+    writeReview.addEventListener('toggle', function () {
+      var box = writeReview.querySelector('.cf-turnstile');
+      if (writeReview.open && box && box.dataset.widgetId && window.turnstile) window.turnstile.reset(box.dataset.widgetId);
+    });
+  }
+
   var reviewForm = document.getElementById('review-form');
   if (reviewForm) {
     reviewForm.addEventListener('contact:sent', function () {

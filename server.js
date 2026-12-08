@@ -425,23 +425,28 @@ const shop = mountShop(app, {
   mail: { transporter, MAIL_TO, MAIL_FROM, SEND_AUTO_REPLY },
 });
 const accounts = createAccounts({ dataDir: DATA_DIR, secret: loadSecret(DATA_DIR), clean, EMAIL_RE, US_STATES });
-shop.setCheckout(
-  mountCheckout(app, {
-    dataDir: DATA_DIR,
-    auth,
-    settings,
-    shop,
-    accounts,
-    shell,
-    clean,
-    clientIp,
-    escapeHtml,
-    EMAIL_RE,
-    mail: { transporter, MAIL_TO, MAIL_FROM },
-  }).checkoutSection
-);
+const checkout = mountCheckout(app, {
+  dataDir: DATA_DIR,
+  auth,
+  settings,
+  shop,
+  accounts,
+  shell,
+  clean,
+  clientIp,
+  escapeHtml,
+  EMAIL_RE,
+  mail: { transporter, MAIL_TO, MAIL_FROM },
+});
+shop.setCheckout(checkout.checkoutSection);
 mountQuotes(app, { dataDir: DATA_DIR, auth, clean, EMAIL_RE, mail: { transporter, MAIL_TO, MAIL_FROM } });
 const reviews = mountReviews(app, {
+  getProduct: (id) => shop.store.get(id) || null,
+  // A review gets "Verified purchase" if that email has a paid order for the item.
+  verifiedBuyer: (email, productId) =>
+    checkout.orders
+      .all()
+      .some((o) => o.buyer.email.toLowerCase() === String(email).toLowerCase() && o.status !== 'refunded' && o.items.some((i) => i.id === productId)),
   dataDir: DATA_DIR,
   auth,
   shell,
@@ -455,6 +460,7 @@ const reviews = mountReviews(app, {
   services: SERVICES,
   mail: { transporter, MAIL_TO, MAIL_FROM },
 });
+shop.setReviews(reviews);
 
 // Browsers re-check pages on every visit (a cheap 304 when nothing changed);
 // Cloudflare's edge may keep them for an hour when a Cache Rule allows it.

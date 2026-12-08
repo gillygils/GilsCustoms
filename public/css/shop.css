@@ -734,3 +734,62 @@
 .buy-option {
   margin: 0 0 1rem;
 }
+
+/* Reviews on product pages */
+.product-reviews {
+  margin-top: 4rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 90px;
+}
+.product-reviews-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.product-reviews-head h2 {
+  margin: 0;
+}
+.review-summary {
+  margin: 0;
+  color: #c4cfdb;
+}
+.write-review {
+  margin-top: 1.5rem;
+}
+.write-review > summary {
+  list-style: none;
+  display: inline-flex;
+  cursor: pointer;
+}
+.write-review > summary::-webkit-details-marker {
+  display: none;
+}
+.write-review[open] > summary {
+  margin-bottom: 1.25rem;
+}
+.write-review .form-card {
+  max-width: 820px;
+}
+.verified {
+  color: var(--ok);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.card-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.card-rating .stars {
+  font-size: 0.9rem;
+}
+.title-rating {
+  display: inline-block;
+  margin: -0.25rem 0 0.5rem;
+  text-decoration: none;
+}

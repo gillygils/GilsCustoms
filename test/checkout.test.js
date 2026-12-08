@@ -503,3 +503,48 @@ test('options: each has its own price, stock and box; the cart and orders keep w
   assert.match(page, /value="v_[a-f0-9]{8}"[^>]*data-price="\$119\.99"[^>]*checked/, 'first option still in stock is picked');
   assert.doesNotMatch(page, /product-badge inline">Sold out/);
 });
+
+// ---- Reviews on product pages ------------------------------------------------
+
+test('item reviews: verified purchase badge, approval, and stars on the shop', async () => {
+  const send = (fields) => {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ rating: '5', name: 'Pat B.', email: 'pat@example.com', text: 'Super bright halos, easy install on my truck.', consent: 'yes', started_at: '0', ...fields })) fd.append(k, v);
+    return fetch(`${base}/api/reviews`, { method: 'POST', body: fd, headers: { Accept: 'application/json', 'CF-Connecting-IP': ip() } });
+  };
+  let html = await (await fetch(`${base}/shop/${product.slug}`)).text();
+  assert.match(html, /id="reviews"/);
+  assert.match(html, /No reviews yet/);
+  assert.match(html, /name="product" value="[^"]+"/);
+
+  // Pat bought the Halo Kit (order 1001); Robin didn't.
+  const sent = await send({ product: product.id });
+  assert.strictEqual(sent.status, 200);
+  assert.match((await sent.json()).message, /item page/);
+  assert.strictEqual((await send({ product: product.id, name: 'Robin', email: 'robin@example.com', rating: '3', text: 'Looks good but took a while to arrive.' })).status, 200);
+  assert.strictEqual((await send({ product: 'nope' })).status, 404);
+
+  const all = (await (await admin('GET', '/api/admin/reviews')).json()).reviews;
+  const pat = all.find((r) => r.email === 'pat@example.com');
+  const robin = all.find((r) => r.email === 'robin@example.com');
+  assert.strictEqual(pat.product, product.id);
+  assert.strictEqual(pat.verified, true);
+  assert.strictEqual(robin.verified, false);
+  assert.doesNotMatch(await (await fetch(`${base}/shop/${product.slug}`)).text(), /Super bright halos/, 'waits for approval');
+
+  for (const r of [pat, robin]) await admin('PUT', `/api/admin/reviews/${r.id}`, { ...r, status: 'published', photos: [] });
+  html = await (await fetch(`${base}/shop/${product.slug}`)).text();
+  assert.match(html, /Super bright halos/);
+  assert.match(html, /Verified purchase/);
+  assert.strictEqual((html.match(/Verified purchase<\/span>/g) || []).length, 1);
+  assert.match(html, /<strong>4\.0<\/strong> out of 5 &middot; 2 reviews/);
+  assert.match(html, /"aggregateRating":\{"@type":"AggregateRating","ratingValue":"4\.0","reviewCount":2\}/);
+  assert.doesNotMatch(html, /pat@example\.com/);
+
+  // Editing in the editor keeps the badge.
+  const kept = await (await admin('PUT', `/api/admin/reviews/${pat.id}`, { ...pat, status: 'published', photos: [], verified: undefined })).json();
+  assert.strictEqual(kept.review.verified, true);
+
+  assert.match(await (await fetch(`${base}/shop`)).text(), /class="card-rating"[\s\S]*4\.0 \(2\)/);
+  assert.doesNotMatch(await (await fetch(`${base}/reviews`)).text(), /Super bright halos/, 'item reviews stay on the item page');
+});

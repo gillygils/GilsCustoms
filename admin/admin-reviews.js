@@ -33,6 +33,20 @@
     $('rv-services').appendChild(o);
   });
 
+  // Shop items, for reviews left on an item page.
+  var productNames = {};
+  window.gcAdmin.api('GET', '/api/admin/products').then(function (d) {
+    var sel = $('r-product');
+    d.products.forEach(function (p) {
+      productNames[p.id] = p.name;
+      var o = el('option', null, p.name + (p.status === 'hidden' ? ' (hidden)' : ''));
+      o.value = p.id;
+      sel.appendChild(o);
+    });
+    if (current) sel.value = current.product || '';
+    renderList();
+  });
+
   function say(msg, ok) {
     $('rv-status').textContent = msg;
     $('rv-status').className = 'form-status ' + (ok ? 'ok' : 'err');
@@ -62,6 +76,7 @@
       if (r.photos[0]) thumb.src = r.photos[0].thumbUrl;
       var text = el('span', 'p-text');
       text.appendChild(el('span', 'p-name', r.name + (r.featured ? ' (home page)' : '')));
+      if (r.product) text.appendChild(el('span', 'p-meta', 'On: ' + (productNames[r.product] || 'a shop item') + (r.verified ? ' ✓' : '')));
       var meta = el('span', 'p-meta');
       meta.appendChild(el('span', 'p-stars', '★'.repeat(r.rating)));
       meta.appendChild(el('span', 'pill ' + r.status, STATUS[r.status]));
@@ -88,6 +103,8 @@
     form.elements.rating.value = String(current.rating || 5);
     form.elements.vehicle.value = current.vehicle || '';
     form.elements.service.value = current.service || '';
+    $('r-product').value = current.product || '';
+    $('r-verified').hidden = !current.verified;
     form.elements.date.value = current.date || new Date().toISOString().slice(0, 10);
     form.elements.status.value = current.status || 'published';
     form.elements.text.value = current.text || '';
@@ -151,6 +168,7 @@
       status: statusOverride || form.elements.status.value,
       text: form.elements.text.value,
       featured: $('r-featured').checked,
+      product: $('r-product').value,
     };
     var isNew = !current.id;
     if (!isNew) {
