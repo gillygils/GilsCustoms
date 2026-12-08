@@ -412,3 +412,94 @@ test('a signed-in cart checkout with two items saves the address for next time',
   await accountApi('POST', '/api/account/logout', { everywhere: true }, jar);
   assert.strictEqual((await (await accountApi('GET', '/api/account', null, jar)).json()).signedIn, false);
 });
+
+// ---- Product options ---------------------------------------------------------
+
+test('options: each has its own price, stock and box; the cart and orders keep which one', async () => {
+  const made = await admin('POST', '/api/admin/products', {
+    name: 'MT-7 RGB DRL Boards',
+    price: '',
+    status: 'active',
+    description: 'RGB boards.',
+    weightOz: '6',
+    boxLength: '8',
+    boxWidth: '6',
+    boxHeight: '2',
+    variants: [
+      { name: 'Board only', price: '75.99', stock: '2' },
+      { name: 'Board + controller', price: '119.99', stock: '' },
+      { name: 'Fully built light', price: '349', stock: '1', weightOz: '40', boxLength: '14', boxWidth: '10', boxHeight: '8' },
+      { name: '', price: '' }, // blank row ignored
+    ],
+  });
+  assert.strictEqual(made.status, 201);
+  const p = (await made.json()).product;
+  assert.strictEqual(p.variants.length, 3);
+  assert.strictEqual(p.priceCents, 7599, 'product price is the lowest option');
+  const [board, combo, built] = p.variants;
+  assert.match(board.id, /^v_[a-f0-9]{8}$/);
+
+  // Saving again keeps the option ids.
+  const again = await (await admin('PUT', `/api/admin/products/${p.id}`, { ...p, price: '', weightOz: '6', boxLength: '8', boxWidth: '6', boxHeight: '2', variants: p.variants.map((v) => ({ ...v, price: (v.priceCents / 100).toFixed(2), ...(v.box ? { boxLength: v.box.length, boxWidth: v.box.width, boxHeight: v.box.height } : {}) })) })).json();
+  assert.deepStrictEqual(
+    again.product.variants.map((v) => v.id),
+    [board.id, combo.id, built.id]
+  );
+
+  // Missing option name/price is refused.
+  assert.strictEqual((await admin('PUT', `/api/admin/products/${p.id}`, { ...p, variants: [{ name: 'X', price: 'abc' }] })).status, 400);
+
+  const html = await (await fetch(`${base}/shop/${p.slug}`)).text();
+  assert.match(html, /id="variant-picker"/);
+  assert.match(html, /Board \+ controller/);
+  assert.match(html, /name="variant" value="v_[a-f0-9]{8}"[^>]*data-price="\$75\.99"[^>]*checked/);
+  const shopHtml = await (await fetch(`${base}/shop`)).text();
+  assert.match(shopHtml, /From \$75\.99/);
+
+  // A product with options needs one picked.
+  assert.strictEqual((await shopPost('/api/shop/quote', { items: [{ product: p.id, quantity: 1 }], ...buyer, state: 'OR', zip: '97201' })).status, 409);
+  // Only 2 boards in stock.
+  assert.strictEqual((await shopPost('/api/shop/quote', { items: [{ product: p.id, variant: board.id, quantity: 3 }], ...buyer, state: 'OR', zip: '97201' })).status, 409);
+
+  const info = await (await shopPost('/api/shop/cart', { items: [{ product: p.id, variant: built.id, quantity: 1 }] })).json();
+  assert.strictEqual(info.lines[0].option, 'Fully built light');
+  assert.strictEqual(info.lines[0].priceCents, 34900);
+  assert.strictEqual(info.lines[0].maxQty, 1);
+
+  const q = await (
+    await shopPost('/api/shop/quote', {
+      items: [
+        { product: p.id, variant: board.id, quantity: 2 },
+        { product: p.id, variant: built.id, quantity: 1 },
+      ],
+      ...buyer,
+      state: 'OR',
+      zip: '97201',
+    })
+  ).json();
+  assert.strictEqual(q.subtotalCents, 7599 * 2 + 34900);
+  // The built light's own box is used; boards use the product's.
+  const parcel = calls.filter((c) => c.url === '/shipments/').pop().body.parcels[0];
+  assert.deepStrictEqual([parcel.length, parcel.width, parcel.height, parcel.weight], ['14', '10', '12', '52']);
+
+  const { id } = await (await shopPost('/api/shop/paypal/order', { quote: q.quote, option: q.options[0].id })).json();
+  const cap = await (await shopPost('/api/shop/paypal/capture', { id })).json();
+  assert.deepStrictEqual(
+    cap.order.items.map((i) => [i.name, i.qty, i.priceCents]),
+    [
+      ['MT-7 RGB DRL Boards (Board only)', 2, 7599],
+      ['MT-7 RGB DRL Boards (Fully built light)', 1, 34900],
+    ]
+  );
+
+  // Stock went down per option; the built light is now sold out but the rest isn't.
+  const after = (await (await admin('GET', '/api/admin/products')).json()).products.find((x) => x.id === p.id);
+  assert.deepStrictEqual(
+    after.variants.map((v) => v.stock),
+    [0, null, 0]
+  );
+  const page = await (await fetch(`${base}/shop/${p.slug}`)).text();
+  assert.match(page, /class="variant is-out"/);
+  assert.match(page, /value="v_[a-f0-9]{8}"[^>]*data-price="\$119\.99"[^>]*checked/, 'first option still in stock is picked');
+  assert.doesNotMatch(page, /product-badge inline">Sold out/);
+});

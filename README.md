@@ -189,6 +189,10 @@ The public shop is at `/shop`, with a page per product at `/shop/<name>`. Once P
 
 Products are managed in the **shop editor at `/admin`**: add, edit, reorder and delete products; set the name, price, category, description, stock and status (Available, Sold out or Hidden); and upload photos (resized to WebP automatically, with location data stripped; the first photo is the cover). Products and photos are stored in `data/shop/`, so back that folder up with the rest of `data/`. Shop pages update on the live site within about a minute of saving.
 
+### Product options
+
+A product can have **options** (for example Board only / Board + controller / Fully built light / Fully built + controller). Add them under **Options** in the product editor: each has its own name, price and stock, and optionally its own weight and box size (leave those empty to use the product's shipping size). Customers pick an option on the item page; the shop grid shows "From $lowest". The cart, checkout, order emails, receipts and Request to buy all show which option was chosen, and stock goes down per option. An option at 0 stock shows as sold out while the others stay buyable.
+
 ### Online checkout (PayPal, Venmo, Shippo, sales tax)
 
 How it works for the buyer: they enter their shipping address, the site gets live rates from Shippo and adds your sales tax for their state, they pick a shipping option and pay with PayPal, Venmo, Pay Later or a card in PayPal's window. When the payment goes through:

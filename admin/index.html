@@ -85,6 +85,13 @@
             <p class="hint">Packed weight in ounces (16 oz = 1 lb) and box size in inches. Leave empty and the item only offers "Request to buy".</p>
           </div>
           <div class="field full">
+            <label>Options</label>
+            <p class="hint">For different versions at different prices, like "Board only", "Board + controller", "Fully built". Customers pick one on the item page. With options, each option's price and stock are used instead of the ones above. Leave an option's weight and box empty to use the shipping size above.</p>
+            <div class="opt-head" id="opt-head" hidden><span>Option name</span><span>Price</span><span>Stock</span><span>Weight oz</span><span>L</span><span>W</span><span>H</span><span></span></div>
+            <div id="opt-rows"></div>
+            <button type="button" class="btn btn-ghost btn-sm" id="opt-add">+ Add option</button>
+          </div>
+          <div class="field full">
             <label for="f-description">Description</label>
             <textarea id="f-description" name="description" maxlength="5000" rows="8" placeholder="What it is, what it fits, what's included. A blank line starts a new paragraph."></textarea>
           </div>

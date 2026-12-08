@@ -78,13 +78,13 @@
       } catch (e) {}
       if (window.gcUpdateCart) window.gcUpdateCart();
     },
-    add: function (product, qty, max) {
+    add: function (product, variant, qty, max) {
       var items = cart.get();
       var line = items.filter(function (i) {
-        return i.product === product;
+        return i.product === product && (i.variant || '') === variant;
       })[0];
       if (line) line.quantity = Math.min(max, line.quantity + qty);
-      else items.push({ product: product, quantity: Math.min(max, qty) });
+      else items.push({ product: product, variant: variant, quantity: Math.min(max, qty) });
       cart.set(items);
     },
   };
@@ -94,6 +94,49 @@
       opt.value = code;
       select.appendChild(opt);
     });
+  }
+
+  // Item page: option picker (Board only / Board + controller ...)
+  var picker = document.getElementById('variant-picker');
+  var chosenOption = function () {
+    return picker ? picker.querySelector('input[name="variant"]:checked') : null;
+  };
+  var syncOption = function () {
+    var o = chosenOption();
+    if (!o) return;
+    var max = o.getAttribute('data-max');
+    var stock = parseInt(o.getAttribute('data-stock'), 10);
+    var price = document.getElementById('unit-price');
+    if (price) price.textContent = o.getAttribute('data-price');
+    var note = document.getElementById('stock-note');
+    if (note) {
+      note.hidden = !(stock > 0 && stock <= 3);
+      note.textContent = 'Only ' + stock + ' left';
+    }
+    var bv = document.getElementById('buy-variant');
+    if (bv) bv.value = o.value;
+    var bn = document.getElementById('buy-option-name');
+    if (bn) bn.textContent = o.parentNode.querySelector('.v-name').textContent;
+    ['b-qty'].forEach(function (id) {
+      var q = document.getElementById(id);
+      if (q) q.max = max;
+    });
+    var form = document.getElementById('add-to-cart');
+    if (form) {
+      form.setAttribute('data-max', max);
+      form.elements.quantity.max = max;
+      if (parseInt(form.elements.quantity.value, 10) > parseInt(max, 10)) form.elements.quantity.value = max;
+      var online = o.getAttribute('data-online') === '1';
+      form.querySelectorAll('button').forEach(function (b) {
+        b.disabled = !online;
+      });
+      form.querySelector('.v-offline').hidden = online;
+      form.querySelector('.form-status').textContent = '';
+    }
+  };
+  if (picker) {
+    picker.addEventListener('change', syncOption);
+    syncOption();
   }
 
   // Item page: Add to cart / Buy now
@@ -113,8 +156,10 @@
     var max = parseInt(atc.getAttribute('data-max'), 10) || 1;
     atc.addEventListener('submit', function (e) {
       e.preventDefault();
+      max = parseInt(atc.getAttribute('data-max'), 10) || 1;
       var qty = Math.max(1, Math.min(max, parseInt(atc.elements.quantity.value, 10) || 1));
-      cart.add(atc.getAttribute('data-product'), qty, max);
+      var o = chosenOption();
+      cart.add(atc.getAttribute('data-product'), o ? o.value : '', qty, max);
       if (e.submitter && e.submitter.value === 'buy') {
         location.href = '/cart';
         return;
@@ -157,7 +202,7 @@
       var blocked = false;
       items.forEach(function (item, idx) {
         var info = lines.filter(function (l) {
-          return l.product === item.product;
+          return l.product === item.product && (l.variant || '') === (item.variant || '');
         })[0];
         if (!info) return;
         var li = el('li', 'cart-line');
@@ -180,6 +225,7 @@
           var a = el('a', null, info.name);
           a.href = info.url;
           name.appendChild(a);
+          if (info.option) name.appendChild(el('span', 'cart-option', info.option));
           name.appendChild(el('span', 'muted', money(info.priceCents) + ' each'));
           if (!info.available) {
             name.appendChild(el('span', 'cart-warn', info.soldOut ? 'Sold out' : 'Not available online: use Request to buy on its page'));
@@ -227,7 +273,7 @@
 
     var cartBody = function () {
       return cart.get().map(function (i) {
-        return { product: i.product, quantity: i.quantity };
+        return { product: i.product, variant: i.variant || '', quantity: i.quantity };
       });
     };
 
@@ -239,7 +285,7 @@
         cart.set(
           cart.get().map(function (i) {
             var info = lines.filter(function (l) {
-              return l.product === i.product;
+              return l.product === i.product && (l.variant || '') === (i.variant || '');
             })[0];
             if (info && !info.gone && info.maxQty) i.quantity = Math.min(i.quantity, info.maxQty);
             return i;

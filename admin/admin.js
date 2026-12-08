@@ -151,6 +151,7 @@
     form.elements.boxLength.value = box.length != null ? box.length : '';
     form.elements.boxWidth.value = box.width != null ? box.width : '';
     form.elements.boxHeight.value = box.height != null ? box.height : '';
+    renderOptions(current.variants || []);
     photos = (current.images || []).slice();
     renderPhotos();
     var view = $('view-link');
@@ -230,6 +231,7 @@
       boxLength: form.elements.boxLength.value,
       boxWidth: form.elements.boxWidth.value,
       boxHeight: form.elements.boxHeight.value,
+      variants: readOptions(),
     };
     var isNew = !current.id;
     if (!isNew) {
@@ -342,6 +344,87 @@
       e.preventDefault();
       e.returnValue = '';
     }
+  });
+
+  // ---- Options (Board only / Board + controller ...) -------------------------
+
+  var OPT_FIELDS = [
+    ['name', 'text', 'Option name', 'e.g. Board + controller'],
+    ['price', 'text', 'Price', '0.00'],
+    ['stock', 'number', 'Stock (empty = not tracked)', 'Stock'],
+    ['weightOz', 'number', 'Weight in ounces', 'oz'],
+    ['boxLength', 'number', 'Box length in inches', 'L'],
+    ['boxWidth', 'number', 'Box width in inches', 'W'],
+    ['boxHeight', 'number', 'Box height in inches', 'H'],
+  ];
+  function optionRow(v) {
+    var row = el('div', 'opt-row');
+    row.setAttribute('data-id', v.id || '');
+    var box = v.box || {};
+    var values = {
+      name: v.name || '',
+      price: v.priceCents != null ? (v.priceCents / 100).toFixed(v.priceCents % 100 ? 2 : 0) : '',
+      stock: v.stock != null ? v.stock : '',
+      weightOz: v.weightOz != null ? v.weightOz : '',
+      boxLength: box.length != null ? box.length : '',
+      boxWidth: box.width != null ? box.width : '',
+      boxHeight: box.height != null ? box.height : '',
+    };
+    OPT_FIELDS.forEach(function (f) {
+      var input = el('input', 'opt-' + f[0]);
+      input.type = f[1];
+      if (f[1] === 'number') {
+        input.min = '0';
+        input.step = 'any';
+      }
+      if (f[0] === 'price') input.inputMode = 'decimal';
+      input.placeholder = f[3];
+      input.setAttribute('aria-label', f[2]);
+      input.value = values[f[0]];
+      row.appendChild(input);
+    });
+    var rm = el('button', 'icon-btn', '×');
+    rm.type = 'button';
+    rm.setAttribute('aria-label', 'Remove option');
+    rm.addEventListener('click', function () {
+      row.remove();
+      optionsChanged();
+      changed();
+    });
+    row.appendChild(rm);
+    return row;
+  }
+  function optionsChanged() {
+    var has = $('opt-rows').children.length > 0;
+    $('opt-head').hidden = !has;
+    form.elements.price.disabled = has;
+    form.elements.stock.disabled = has;
+    form.elements.price.placeholder = has ? 'Set per option below' : '49.99';
+    form.elements.stock.placeholder = has ? 'Set per option below' : 'Leave empty if not tracked';
+  }
+  function renderOptions(variants) {
+    var rows = $('opt-rows');
+    rows.textContent = '';
+    variants.forEach(function (v) {
+      rows.appendChild(optionRow(v));
+    });
+    optionsChanged();
+  }
+  function readOptions() {
+    return Array.prototype.map.call($('opt-rows').children, function (row) {
+      var v = { id: row.getAttribute('data-id') };
+      OPT_FIELDS.forEach(function (f) {
+        v[f[0]] = row.querySelector('.opt-' + f[0]).value;
+      });
+      return v;
+    });
+  }
+  $('opt-add').addEventListener('click', function () {
+    var row = optionRow({});
+    $('opt-rows').appendChild(row);
+    optionsChanged();
+    row.querySelector('.opt-name').focus();
+    changed();
   });
 
   // ---- Tabs (#products / #reviews) ----------------------------------------
