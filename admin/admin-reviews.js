@@ -62,7 +62,7 @@
   // Replaces whole words only, keeping everything else as typed.
   function replaceWord(text, word, fix) {
     var safe = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return text.replace(new RegExp('(^|[^A-Za-z\'])' + safe + '(?=$|[^A-Za-z\'])', 'g'), function (m, before) {
+    return text.replace(new RegExp('(^|[^A-Za-z\'])' + safe + '(?=$|[^A-Za-z])', 'g'), function (m, before) {
       return before + fix;
     });
   }
@@ -72,7 +72,7 @@
     if (!n) {
       clearSpell();
       spellSay('All fixed. Remember to save.', true);
-    } else spellSay(n + ' possible typo' + (n > 1 ? 's' : '') + ':', false);
+    } else spellSay(n + ' thing' + (n > 1 ? 's' : '') + ' to check:', false);
   }
   function runSpell() {
     var box = form.elements.text;
@@ -82,14 +82,15 @@
         spellList.textContent = '';
         if (!d.mistakes.length) {
           spellList.hidden = true;
-          spellSay('No spelling mistakes found.', true);
+          spellSay('No spelling or grammar mistakes found.', true);
           return;
         }
-        spellSay(d.mistakes.length + ' possible typo' + (d.mistakes.length > 1 ? 's' : '') + ':', false);
+        spellSay(d.mistakes.length + ' thing' + (d.mistakes.length > 1 ? 's' : '') + ' to check:', false);
         d.mistakes.forEach(function (m) {
           var li = el('li');
           li.appendChild(el('strong', null, m.word));
           if (!m.suggestions.length) li.appendChild(el('span', 'muted', ' no suggestions'));
+          if (m.note) li.appendChild(el('span', 'spell-note', m.note));
           m.suggestions.forEach(function (fix) {
             var b = el('button', 'link-btn spell-fix', fix);
             b.type = 'button';
@@ -102,6 +103,18 @@
             });
             li.appendChild(b);
           });
+          if (m.note) {
+            // Mixed-up words: it may be right as written, so just dismiss it.
+            var ignore = el('button', 'link-btn spell-add', 'Ignore');
+            ignore.type = 'button';
+            ignore.addEventListener('click', function () {
+              li.remove();
+              left();
+            });
+            li.appendChild(ignore);
+            spellList.appendChild(li);
+            return;
+          }
           var add = el('button', 'link-btn spell-add', 'Add to dictionary');
           add.type = 'button';
           add.addEventListener('click', function () {

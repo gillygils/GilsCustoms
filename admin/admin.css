@@ -771,3 +771,9 @@
   margin-left: auto;
   color: var(--muted);
 }
+.spell-note {
+  flex-basis: 100%;
+  order: 9;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

@@ -161,6 +161,21 @@ test('spell check: browser checking on the form, and a typo list in the editor',
     ]
   );
 
+  // Real words used wrongly ("witch" for "which") are caught too.
+  const g = await (await adminApi('POST', '/api/admin/spellcheck', { text: 'Easy to work with, witch is important. A wicked witch. Its a great build, brighter then stock. Your welcome. Break lights work. i love it.' })).json();
+  assert.deepStrictEqual(
+    g.mistakes.map((m) => [m.word, m.suggestions[0]]),
+    [
+      ['witch', 'which'],
+      ['brighter then', 'brighter than'],
+      ['Your welcome', "You're welcome"],
+      ['Its a', "It's a"],
+      ['Break lights', 'Brake lights'],
+      ['i', 'I'],
+    ]
+  );
+  assert.ok(g.mistakes.every((m) => m.note), 'each says why');
+
   // Added words stop being flagged, and are saved.
   assert.strictEqual((await adminApi('POST', '/api/admin/spellcheck/words', { word: 'Zorbulated' })).status, 200);
   assert.strictEqual((await adminApi('POST', '/api/admin/spellcheck/words', { word: '<b>' })).status, 400);
