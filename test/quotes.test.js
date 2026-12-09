@@ -151,3 +151,50 @@ test('duplicate makes the next letter; email needs SMTP', async () => {
     [quote.id]
   );
 });
+
+test('discounts: $ off, % off a section, % off the whole quote', async () => {
+  const q = (await (await admin('POST', '/api/admin/quotes', {})).json()).quote;
+  const sections = [
+    {
+      name: 'Design & Build',
+      stage: 'signing',
+      items: [
+        { name: 'Build fee', qty: 1, unit: '750' },
+        { kind: 'discount', name: 'Build fee waived', note: 'Returning customer', mode: 'section', value: '100' },
+      ],
+    },
+    {
+      name: 'Parts',
+      stage: 'parts',
+      items: [
+        { name: 'Projectors', qty: 2, unit: '100' },
+        { kind: 'discount', name: 'Bulk order', mode: 'amount', value: '$25' },
+        { kind: 'discount', name: 'Military discount', mode: 'quote', value: '10%' },
+        { kind: 'discount', name: '', mode: 'amount', value: '' }, // blank row ignored
+      ],
+    },
+  ];
+  const res = await admin('PUT', `/api/admin/quotes/${q.id}`, { ...q, sections, outboundTbd: true });
+  assert.strictEqual(res.status, 200);
+  const saved = (await res.json()).quote;
+  assert.strictEqual(saved.sections[1].items.length, 3);
+  // Build: 750 - 100% = 0 (waived). Parts: 200 - 25 - 10% of 950 (95) = 80.
+  assert.strictEqual(saved.totals.signingCents, 0);
+  assert.strictEqual(saved.totals.partsCents, 8000);
+  assert.strictEqual(saved.totals.grandCents, 8000);
+  assert.strictEqual(saved.totals.discountCents, 75000 + 2500 + 9500);
+  assert.match(saved.totals.schedule[0].label, /\(waived\)$/);
+
+  const c = computeQuote(saved);
+  assert.match(fillTokens(saved.terms, c.tokens), /waived for this build/);
+
+  // The PDF still builds with negative lines.
+  const pdf = await admin('GET', `/api/admin/quotes/${q.id}/pdf`);
+  assert.strictEqual(pdf.status, 200);
+
+  // Bad discounts are refused.
+  const bad = (items) => admin('PUT', `/api/admin/quotes/${q.id}`, { ...q, sections: [{ name: 'Parts', stage: 'parts', items }] });
+  assert.strictEqual((await bad([{ name: 'X', qty: 1, unit: '10' }, { kind: 'discount', name: 'Too much', mode: 'section', value: '150' }])).status, 400);
+  assert.strictEqual((await bad([{ name: 'X', qty: 1, unit: '10' }, { kind: 'discount', name: 'Too big', mode: 'amount', value: '50' }])).status, 400, 'total below zero');
+  assert.strictEqual((await bad([{ name: 'X', qty: 1, unit: '10' }, { kind: 'discount', name: '', mode: 'amount', value: '5' }])).status, 400, 'needs a label');
+});

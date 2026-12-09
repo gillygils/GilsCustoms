@@ -98,6 +98,56 @@
     return row;
   }
 
+  // A discount line: label, optional note, and $ off / % off this section /
+  // % off the whole quote.
+  function discountRow(d) {
+    var row = el('div', 'q-item q-discount');
+    var name = el('input', 'q-iname');
+    name.placeholder = 'Discount label (e.g. Build fee waived)';
+    name.maxLength = 150;
+    name.value = d.name || '';
+    name.setAttribute('aria-label', 'Discount label');
+    var note = el('input', 'q-inote');
+    note.placeholder = 'Note (optional, e.g. normally $750)';
+    note.maxLength = 300;
+    note.value = d.note || '';
+    note.setAttribute('aria-label', 'Discount note');
+    var mode = el('select', 'q-dmode');
+    mode.setAttribute('aria-label', 'Discount type');
+    [
+      ['amount', '$ off'],
+      ['section', '% of section'],
+      ['quote', '% of quote'],
+    ].forEach(function (o) {
+      var opt = el('option', null, o[1]);
+      opt.value = o[0];
+      opt.selected = (d.mode || 'amount') === o[0];
+      mode.appendChild(opt);
+    });
+    var value = el('input', 'q-dvalue');
+    value.inputMode = 'decimal';
+    value.placeholder = '0';
+    value.setAttribute('aria-label', 'Discount amount or percent');
+    value.value = d.value == null ? '' : d.mode === 'amount' || !d.mode ? (d.value / 100).toFixed(2) : d.value;
+    var amount = el('span', 'q-iamount');
+    var rm = el('button', 'icon-btn', '×');
+    rm.type = 'button';
+    rm.setAttribute('aria-label', 'Remove discount');
+    rm.addEventListener('click', function () {
+      row.remove();
+      changed();
+    });
+    var main = el('div', 'q-imain');
+    main.appendChild(name);
+    main.appendChild(note);
+    row.appendChild(main);
+    row.appendChild(mode);
+    row.appendChild(value);
+    row.appendChild(amount);
+    row.appendChild(rm);
+    return row;
+  }
+
   function sectionBox(s) {
     var box = el('fieldset', 'q-section');
     var head = el('div', 'q-shead');
@@ -144,7 +194,7 @@
     box.appendChild(cols);
     var items = el('div', 'q-items');
     (s.items || []).forEach(function (i) {
-      items.appendChild(itemRow(i));
+      items.appendChild(i.kind === 'discount' ? discountRow(i) : itemRow(i));
     });
     box.appendChild(items);
     var foot = el('div', 'q-sfoot');
@@ -157,6 +207,15 @@
       changed();
     });
     foot.appendChild(add);
+    var addOff = el('button', 'link-btn q-add-discount', '+ Add discount');
+    addOff.type = 'button';
+    addOff.addEventListener('click', function () {
+      var r = discountRow({});
+      items.appendChild(r);
+      r.querySelector('.q-iname').focus();
+      changed();
+    });
+    foot.appendChild(addOff);
     foot.appendChild(el('span', 'q-ssub'));
     box.appendChild(foot);
     return box;
@@ -177,6 +236,15 @@
         name: box.querySelector('.q-sname').value,
         stage: box.querySelector('.q-sstage').value,
         items: Array.prototype.map.call(box.querySelectorAll('.q-item'), function (r) {
+          if (r.classList.contains('q-discount')) {
+            return {
+              kind: 'discount',
+              name: r.querySelector('.q-iname').value,
+              note: r.querySelector('.q-inote').value,
+              mode: r.querySelector('.q-dmode').value,
+              value: r.querySelector('.q-dvalue').value,
+            };
+          }
           return {
             name: r.querySelector('.q-iname').value,
             note: r.querySelector('.q-inote').value,
@@ -208,32 +276,56 @@
   }
 
   // Live totals while typing (the server works them out the same way).
+  var signed = function (c) {
+    return c < 0 ? '-' + money(-c) : money(c);
+  };
+  var num = function (v) {
+    return Number(String(v).replace(/[$%,\s]/g, '')) || 0;
+  };
   function totals() {
-    var signing = 0;
-    var parts = 0;
-    Array.prototype.forEach.call($('q-sections').children, function (box) {
+    var boxes = Array.prototype.slice.call($('q-sections').children);
+    // Item totals per section first, so % discounts know what they're off.
+    var bases = boxes.map(function (box) {
       var sub = 0;
-      box.querySelectorAll('.q-item').forEach(function (r) {
-        var qty = Number(r.querySelector('.q-iqty').value) || 0;
-        var unit = Math.round((Number(String(r.querySelector('.q-iunit').value).replace(/[$,\s]/g, '')) || 0) * 100);
-        var amount = Math.round(qty * unit);
+      box.querySelectorAll('.q-item:not(.q-discount)').forEach(function (r) {
+        var amount = Math.round(num(r.querySelector('.q-iqty').value) * Math.round(num(r.querySelector('.q-iunit').value) * 100));
         r.querySelector('.q-iamount').textContent = money(amount);
         sub += amount;
       });
-      box.querySelector('.q-ssub').textContent = 'Subtotal ' + money(sub);
+      return sub;
+    });
+    var quoteBase = bases.reduce(function (a, b) {
+      return a + b;
+    }, 0);
+    var signing = 0;
+    var parts = 0;
+    var saved = 0;
+    boxes.forEach(function (box, n) {
+      var sub = bases[n];
+      box.querySelectorAll('.q-discount').forEach(function (r) {
+        var mode = r.querySelector('.q-dmode').value;
+        var v = num(r.querySelector('.q-dvalue').value);
+        var off = mode === 'amount' ? Math.round(v * 100) : Math.round(((mode === 'quote' ? quoteBase : bases[n]) * v) / 100);
+        r.querySelector('.q-iamount').textContent = signed(-off);
+        sub -= off;
+        saved += off;
+      });
+      box.querySelector('.q-ssub').textContent = 'Subtotal ' + signed(sub);
       if (box.querySelector('.q-sstage').value === 'signing') signing += sub;
       else parts += sub;
     });
     var t = $('q-totals');
     t.textContent = '';
-    [
+    var rows = [
       ['Due at signing', signing],
       ['Due before parts are ordered', parts],
-      ['Grand total', signing + parts],
-    ].forEach(function (r, i) {
-      var p = el('p', i === 2 ? 'q-grand' : null);
+    ];
+    if (saved) rows.push(['Discounts', -saved]);
+    rows.push(['Grand total', signing + parts]);
+    rows.forEach(function (r, i) {
+      var p = el('p', i === rows.length - 1 ? 'q-grand' : r[0] === 'Discounts' ? 'q-saved' : null);
       p.appendChild(el('span', null, r[0]));
-      p.appendChild(el('strong', null, money(r[1])));
+      p.appendChild(el('strong', null, signed(r[1])));
       t.appendChild(p);
     });
   }

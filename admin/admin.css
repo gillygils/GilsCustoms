@@ -777,3 +777,33 @@
   color: var(--muted);
   font-size: 0.85rem;
 }
+.q-discount .q-iname {
+  color: var(--ok);
+  font-weight: 600;
+}
+.q-discount .q-iamount {
+  color: var(--ok);
+}
+.q-dmode {
+  font-size: 0.8rem;
+  padding-inline: 0.35rem;
+}
+.q-dvalue {
+  text-align: right;
+}
+.q-sfoot .q-add-discount {
+  margin-right: auto;
+  margin-left: 1rem;
+  color: var(--ok);
+}
+.q-totals .q-saved strong {
+  color: var(--ok);
+}
+.q-item.q-discount {
+  grid-template-columns: 1fr 7rem 4rem 6rem 2rem;
+}
+@media (max-width: 640px) {
+  .q-item.q-discount {
+    grid-template-columns: 1fr 1fr 2rem;
+  }
+}
