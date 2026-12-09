@@ -188,7 +188,9 @@
           </div>
           <div class="field full">
             <label for="r-text">Review <span class="req">*</span></label>
-            <textarea id="r-text" name="text" maxlength="2000" rows="7"></textarea>
+            <textarea id="r-text" name="text" maxlength="2000" rows="7" spellcheck="true"></textarea>
+            <div class="spell-bar"><button type="button" class="btn btn-ghost btn-sm" id="r-spell">Check spelling</button><span class="form-status" id="r-spell-msg"></span></div>
+            <ul class="spell-list" id="r-spell-list" hidden></ul>
           </div>
           <div class="field full">
             <label class="check"><input type="checkbox" id="r-featured" name="featured"> Show on the home page (up to 3 are shown)</label>

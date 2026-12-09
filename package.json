@@ -14,10 +14,12 @@
     "node": ">=20"
   },
   "dependencies": {
+    "dictionary-en": "^3.2.0",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
     "multer": "^2.0.2",
     "nodemailer": "^6.9.16",
+    "nspell": "^2.1.5",
     "pdfkit": "^0.15.2",
     "sharp": "^0.33.5"
   }

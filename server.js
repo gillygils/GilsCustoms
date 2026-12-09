@@ -13,6 +13,7 @@ const { createAccounts } = require('./lib/accounts');
 const { mountQuotes } = require('./lib/quotes');
 const { mountBuilds } = require('./lib/builds');
 const { createPages, PAGES } = require('./lib/pages');
+const { mountSpell } = require('./lib/spell');
 const { mountShop } = require('./lib/shop');
 const { mountReviews } = require('./lib/reviews');
 const { mountCheckout } = require('./lib/checkout');
@@ -484,6 +485,7 @@ const settings = createSettings(DATA_DIR);
 const sitePages = createPages({ dataDir: DATA_DIR, auth, shell, escapeHtml, clientIp, secret: loadSecret(DATA_DIR) });
 app.use(sitePages.guard((res) => sendPage(res, '404', 404)));
 sitePages.mount(app);
+mountSpell(app, { dataDir: DATA_DIR, auth });
 const shop = mountShop(app, {
   dataDir: DATA_DIR,
   auth,

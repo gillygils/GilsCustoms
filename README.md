@@ -223,6 +223,8 @@ The Reviews page (`/reviews`) shows published reviews with an average star ratin
 
 
 Shop items have their own reviews too: each item page has a **Reviews** section with the average rating and a **Write a review** form. They go through the same approval in the Reviews tab (the list shows which item each is for, and you can set or change the item). If the reviewer's email has a paid order for that item, the review gets a **Verified purchase** badge. Item reviews show only on their item page (not the main Reviews page), add star ratings to the shop cards, and give Google the item's rating.
+
+Spell check: the review forms (and the contact forms) use the browser's own spell check, so typos get the usual red underline with suggested fixes. In the editor, **Check spelling** under a review's text lists possible typos with one-click fixes; **Add to dictionary** teaches it words like part names or brands (saved in `data/dictionary.txt`). Common lighting and car words are already known.
 ### Quotes
 
 The editor's **Quotes** tab (`/admin#quotes`) builds quotes in the same format as the PDF quotes you send customers. Each quote has the customer (or leave the name empty to write it in), project title and description, lead time, date and valid-until, and line items in sections (Design & Build, Parts, Plating, Shipping, ...). Each section is either **paid at signing** or **paid before parts are ordered**; the payment schedule, totals and grand total work themselves out, and outbound shipping can show as TBD.

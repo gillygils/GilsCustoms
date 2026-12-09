@@ -47,6 +47,84 @@
     renderList();
   });
 
+  // ---- Spell check (Check spelling button) --------------------------------
+
+  var spellList = $('r-spell-list');
+  function spellSay(msg, ok) {
+    $('r-spell-msg').textContent = msg;
+    $('r-spell-msg').className = 'form-status ' + (ok ? 'ok' : 'err');
+  }
+  function clearSpell() {
+    spellList.textContent = '';
+    spellList.hidden = true;
+    spellSay('', true);
+  }
+  // Replaces whole words only, keeping everything else as typed.
+  function replaceWord(text, word, fix) {
+    var safe = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return text.replace(new RegExp('(^|[^A-Za-z\'])' + safe + '(?=$|[^A-Za-z\'])', 'g'), function (m, before) {
+      return before + fix;
+    });
+  }
+  // Keeps the count right as typos are fixed.
+  function left() {
+    var n = spellList.children.length;
+    if (!n) {
+      clearSpell();
+      spellSay('All fixed. Remember to save.', true);
+    } else spellSay(n + ' possible typo' + (n > 1 ? 's' : '') + ':', false);
+  }
+  function runSpell() {
+    var box = form.elements.text;
+    spellSay('Checking...', true);
+    api('POST', '/api/admin/spellcheck', { text: box.value })
+      .then(function (d) {
+        spellList.textContent = '';
+        if (!d.mistakes.length) {
+          spellList.hidden = true;
+          spellSay('No spelling mistakes found.', true);
+          return;
+        }
+        spellSay(d.mistakes.length + ' possible typo' + (d.mistakes.length > 1 ? 's' : '') + ':', false);
+        d.mistakes.forEach(function (m) {
+          var li = el('li');
+          li.appendChild(el('strong', null, m.word));
+          if (!m.suggestions.length) li.appendChild(el('span', 'muted', ' no suggestions'));
+          m.suggestions.forEach(function (fix) {
+            var b = el('button', 'link-btn spell-fix', fix);
+            b.type = 'button';
+            b.title = 'Change "' + m.word + '" to "' + fix + '"';
+            b.addEventListener('click', function () {
+              box.value = replaceWord(box.value, m.word, fix);
+              changed();
+              li.remove();
+              left();
+            });
+            li.appendChild(b);
+          });
+          var add = el('button', 'link-btn spell-add', 'Add to dictionary');
+          add.type = 'button';
+          add.addEventListener('click', function () {
+            api('POST', '/api/admin/spellcheck/words', { word: m.word })
+              .then(function () {
+                li.remove();
+                left();
+              })
+              .catch(function (e) {
+                spellSay(e.message, false);
+              });
+          });
+          li.appendChild(add);
+          spellList.appendChild(li);
+        });
+        spellList.hidden = false;
+      })
+      .catch(function (e) {
+        spellSay(e.message, false);
+      });
+  }
+  $('r-spell').addEventListener('click', runSpell);
+
   function say(msg, ok) {
     $('rv-status').textContent = msg;
     $('rv-status').className = 'form-status ' + (ok ? 'ok' : 'err');
@@ -108,6 +186,7 @@
     form.elements.date.value = current.date || new Date().toISOString().slice(0, 10);
     form.elements.status.value = current.status || 'published';
     form.elements.text.value = current.text || '';
+    clearSpell();
     $('r-featured').checked = Boolean(current.featured);
     $('r-private').hidden = !current.email;
     $('r-email').textContent = current.email || '';

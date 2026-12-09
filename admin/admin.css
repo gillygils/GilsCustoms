@@ -731,3 +731,43 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Spell check */
+.spell-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.spell-bar .form-status {
+  margin: 0;
+}
+.spell-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.spell-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+}
+.spell-list strong {
+  color: var(--amber);
+  text-decoration: underline wavy;
+  text-underline-offset: 3px;
+}
+.spell-fix {
+  font-weight: 600;
+}
+.spell-add {
+  margin-left: auto;
+  color: var(--muted);
+}

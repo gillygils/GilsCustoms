@@ -142,3 +142,29 @@ test('you can add a review someone sent you, and delete reviews', async () => {
   await new Promise((r) => setTimeout(r, 50));
   assert.deepStrictEqual(fs.readdirSync(path.join(dataDir, 'reviews', 'images')), [], 'its photos are deleted too');
 });
+
+test('spell check: browser checking on the form, and a typo list in the editor', async () => {
+  const page = await (await fetch(`${base}/reviews`)).text();
+  assert.match(page, /<textarea id="rv-text" name="text" spellcheck="true" autocapitalize="sentences" autocorrect="on"/);
+
+  assert.strictEqual((await fetch(`${base}/api/admin/spellcheck`, { method: 'POST' })).status, 401);
+  const res = await adminApi('POST', '/api/admin/spellcheck', { text: 'Teh halos and DRL bezels on my GTI look amazng. Gil’s retrofit was great, recieved fast. Zorbulated!' });
+  assert.strictEqual(res.status, 200);
+  const { mistakes } = await res.json();
+  assert.deepStrictEqual(
+    mistakes.map((m) => [m.word, m.suggestions[0]]),
+    [
+      ['Teh', 'The'],
+      ['amazng', 'amazing'],
+      ['recieved', 'received'],
+      ['Zorbulated', mistakes[3].suggestions[0]],
+    ]
+  );
+
+  // Added words stop being flagged, and are saved.
+  assert.strictEqual((await adminApi('POST', '/api/admin/spellcheck/words', { word: 'Zorbulated' })).status, 200);
+  assert.strictEqual((await adminApi('POST', '/api/admin/spellcheck/words', { word: '<b>' })).status, 400);
+  const again = await (await adminApi('POST', '/api/admin/spellcheck', { text: 'Zorbulated!' })).json();
+  assert.deepStrictEqual(again.mistakes, []);
+  assert.match(fs.readFileSync(path.join(dataDir, 'dictionary.txt'), 'utf8'), /^Zorbulated$/m);
+});
