@@ -14,7 +14,9 @@
     'Fog light retrofit',
     'Fog light redesign',
     'Custom PCB design',
-    'Motorcycle / ATV lighting',
+    'Full redesign: headlights + tail lights',
+    'Motorcycle lighting',
+    'Off-road / ATV lighting',
   ];
   var reviews = [];
   var current = null;

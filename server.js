@@ -56,6 +56,9 @@ const SERVICES = {
   'tl-redesign': { name: 'Tail light redesign', fee: 1250 },
   'fog-retrofit': { name: 'Fog light retrofit', fee: 500 },
   'fog-custom': { name: 'Fog light redesign', fee: 1000 },
+  'full-redesign': { name: 'Full redesign: headlights + tail lights', fee: 4000 },
+  offroad: { name: 'Off-road: ATV, UTV or dirt bike', fee: 550, flat: true },
+  moto: { name: 'Motorcycle', fee: 550, flat: true },
   other: { name: 'Something else (custom quote)', fee: 0 },
   unsure: { name: 'Not sure yet', fee: 0 },
 };
@@ -291,7 +294,7 @@ app.post('/api/contact', (req, res) => {
 
     const vehicle = [f.year, f.vehicle].filter(Boolean).join(' ');
     const lookingFor = service.fee
-      ? `${service.name} (build fee from $${service.fee.toLocaleString('en-US')})`
+      ? `${service.name} (build fee ${service.flat ? '' : 'from '}$${service.fee.toLocaleString('en-US')})`
       : service.name;
     const rows = [
       ['Name', f.name],

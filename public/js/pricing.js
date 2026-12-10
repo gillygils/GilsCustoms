@@ -11,6 +11,9 @@
     'tl-redesign': { name: 'Tail light redesign', fee: 1250 },
     'fog-retrofit': { name: 'Fog light retrofit', fee: 500 },
     'fog-custom': { name: 'Fog light redesign', fee: 1000 },
+    'full-redesign': { name: 'Full redesign: headlights + tail lights', fee: 4000 },
+    offroad: { name: 'Off-road: ATV, UTV or dirt bike', fee: 550, flat: true },
+    moto: { name: 'Motorcycle', fee: 550, flat: true },
     other: { name: 'Something else', fee: 0 },
     unsure: { name: 'Not sure yet', fee: 0 },
   };
@@ -100,7 +103,7 @@
       }
       hint.hidden = false;
       hint.innerHTML = t.fee
-        ? '<strong>Build fee from ' + money(t.fee) + ' \u2014 parts not included.</strong> Parts are billed at cost on top of the build fee, so your total will be higher. Housings not included.'
+        ? '<strong>Build fee ' + (t.flat ? '' : 'from ') + money(t.fee) + ' \u2014 parts not included.</strong> Parts are billed at cost on top of the build fee, so your total will be higher. Housings not included.'
         : "<strong>Custom quote.</strong> You'll see every option and price on the next page.";
     }
     select.addEventListener('change', update);
@@ -153,7 +156,7 @@
     document.getElementById('review-vehicle').textContent = [request.year, request.vehicle].filter(Boolean).join(' ');
     document.getElementById('review-fee').innerHTML =
       picked && picked.fee
-        ? 'Build fee from <strong>' + money(picked.fee) + '</strong>, parts not included (billed at cost on top)'
+        ? 'Build fee ' + (picked.flat ? '' : 'from ') + '<strong>' + money(picked.fee) + '</strong>, parts not included (billed at cost on top)'
         : 'Custom quote: see the options below';
     document.getElementById('review-edit').href = request.source === 'Home page' ? '/#edit' : '/contact-us#edit';
 
@@ -189,7 +192,7 @@
   var ackFee = document.getElementById('ack-fee');
   function updateAck() {
     var t = TIERS[sendForm.elements.service.value];
-    ackFee.textContent = t && t.fee ? 'starts at a ' + money(t.fee) + ' build fee' : 'is quoted as a build fee';
+    ackFee.textContent = t && t.fee ? (t.flat ? 'has a ' : 'starts at a ') + money(t.fee) + ' build fee' : 'is quoted as a build fee';
   }
   sendForm.elements.service.addEventListener('change', updateAck);
   updateAck();

@@ -122,6 +122,10 @@ test('requires a known service and the pricing checkbox', async () => {
   res = await post({ ...valid, service: 'hl-redesign' }, '10.0.2.4');
   assert.strictEqual(res.status, 200);
   assert.strictEqual(submissions().at(-1).service, 'hl-redesign');
+  for (const [service, ip] of [['moto', '10.0.2.5'], ['offroad', '10.0.2.6'], ['full-redesign', '10.0.2.7']]) {
+    assert.strictEqual((await post({ ...valid, service }, ip)).status, 200, service);
+    assert.strictEqual(submissions().at(-1).service, service);
+  }
 });
 
 test('contact forms continue to /pricing, which holds the real send form', async () => {
@@ -134,9 +138,19 @@ test('contact forms continue to /pricing, which holds the real send form', async
   const pricing = await (await fetch(`${base}/pricing`)).text();
   assert.match(pricing, /<form class="form-card" id="send-form" action="\/api\/contact"[^>]*data-contact-form>/);
   assert.match(pricing, /name="ack" type="checkbox" value="yes" required/);
-  for (const tier of ['hl-retrofit', 'hl-plus', 'hl-redesign', 'tl-retrofit', 'tl-redesign', 'fog-retrofit', 'fog-custom']) {
+  const tiers = ['hl-retrofit', 'hl-plus', 'hl-redesign', 'tl-retrofit', 'tl-redesign', 'fog-retrofit', 'fog-custom', 'full-redesign', 'moto', 'offroad'];
+  for (const tier of tiers) {
     assert.match(pricing, new RegExp(`data-tier="${tier}"`), tier);
   }
+  // Every choice is offered on all three forms and known to the browser script.
+  const script = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'pricing.js'), 'utf8');
+  for (const page of ['/', '/contact-us', '/pricing']) {
+    const html = await (await fetch(base + page)).text();
+    for (const tier of [...tiers, 'other', 'unsure']) assert.match(html, new RegExp(`<option value="${tier}">`), `${tier} on ${page}`);
+  }
+  for (const tier of ['full-redesign', 'moto', 'offroad']) assert.match(script, new RegExp(`'?${tier}'?: \\{ name:`), tier);
+  assert.match(pricing, /<span>Flat<\/span><strong>\$550<\/strong>/);
+  assert.match(pricing, /<span>From<\/span><strong>\$4,000<\/strong>/);
   const noJs = await fetch(`${base}/pricing`, { method: 'POST', redirect: 'manual' });
   assert.strictEqual(noJs.status, 303);
   assert.strictEqual(noJs.headers.get('location'), '/pricing#send');
