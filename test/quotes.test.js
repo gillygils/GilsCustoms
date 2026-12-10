@@ -198,3 +198,24 @@ test('discounts: $ off, % off a section, % off the whole quote', async () => {
   assert.strictEqual((await bad([{ name: 'X', qty: 1, unit: '10' }, { kind: 'discount', name: 'Too big', mode: 'amount', value: '50' }])).status, 400, 'total below zero');
   assert.strictEqual((await bad([{ name: 'X', qty: 1, unit: '10' }, { kind: 'discount', name: '', mode: 'amount', value: '5' }])).status, 400, 'needs a label');
 });
+
+test('a build-fee-only quote says parts are extra', async () => {
+  const q = (await (await admin('POST', '/api/admin/quotes', {})).json()).quote;
+  assert.strictEqual(q.partsExcluded, false);
+  const sections = [{ name: 'Design & Build', stage: 'signing', items: [{ name: 'Build fee', qty: 1, unit: '1250' }] }];
+  const saved = (await (await admin('PUT', `/api/admin/quotes/${q.id}`, { ...q, sections, partsExcluded: true, outboundTbd: true })).json()).quote;
+  assert.strictEqual(saved.partsExcluded, true);
+  assert.deepStrictEqual(
+    saved.totals.schedule.map((r) => [r.label, r.cents]),
+    [
+      ['Due at signing: design & build', 125000],
+      ['Parts: billed at cost once your build is specced', null],
+      ['Outbound shipping: invoiced before the lights ship', null],
+    ]
+  );
+  const terms = fillTokens(saved.terms, computeQuote(saved).tokens);
+  assert.match(terms, /\*\*Parts \(billed at cost\)\*\* are due before any parts are ordered/);
+  assert.match(terms, /an extra \$3\.50 for every \$100 on the parts payment/);
+  assert.strictEqual(require('../lib/quote-math').extras(saved), ' plus parts at cost and outbound shipping');
+  assert.strictEqual((await admin('GET', `/api/admin/quotes/${q.id}/pdf`)).status, 200);
+});
