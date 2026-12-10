@@ -100,7 +100,7 @@
       }
       hint.hidden = false;
       hint.innerHTML = t.fee
-        ? '<strong>Build fee from ' + money(t.fee) + '</strong> + parts at cost. Housings not included.'
+        ? '<strong>Build fee from ' + money(t.fee) + ' \u2014 parts not included.</strong> Parts are billed at cost on top of the build fee, so your total will be higher. Housings not included.'
         : "<strong>Custom quote.</strong> You'll see every option and price on the next page.";
     }
     select.addEventListener('change', update);
@@ -153,7 +153,7 @@
     document.getElementById('review-vehicle').textContent = [request.year, request.vehicle].filter(Boolean).join(' ');
     document.getElementById('review-fee').innerHTML =
       picked && picked.fee
-        ? 'Build fees start at <strong>' + money(picked.fee) + '</strong> + parts at cost'
+        ? 'Build fee from <strong>' + money(picked.fee) + '</strong>, parts not included (billed at cost on top)'
         : 'Custom quote: see the options below';
     document.getElementById('review-edit').href = request.source === 'Home page' ? '/#edit' : '/contact-us#edit';
 
