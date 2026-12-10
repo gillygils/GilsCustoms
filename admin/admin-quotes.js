@@ -268,7 +268,6 @@
       validUntil: f.validUntil.value,
       sections: readSections(),
       outboundTbd: f.outboundTbd.checked,
-      partsExcluded: f.partsExcluded.checked,
       paymentNote: f.paymentNote.value,
       footnote: f.footnote.value,
       notes: f.notes.value,
@@ -322,7 +321,7 @@
       ['Due before parts are ordered', parts],
     ];
     if (saved) rows.push(['Discounts', -saved]);
-    rows.push([form.elements.partsExcluded.checked ? 'Grand total (+ parts at cost)' : 'Grand total', signing + parts]);
+    rows.push(['Grand total', signing + parts]);
     rows.forEach(function (r, i) {
       var p = el('p', i === rows.length - 1 ? 'q-grand' : r[0] === 'Discounts' ? 'q-saved' : null);
       p.appendChild(el('span', null, r[0]));
@@ -357,7 +356,6 @@
     f.date.value = q.date;
     f.validUntil.value = q.validUntil;
     f.outboundTbd.checked = q.outboundTbd;
-    f.partsExcluded.checked = Boolean(q.partsExcluded);
     f.paymentNote.value = q.paymentNote;
     f.footnote.value = q.footnote;
     f.notes.value = q.notes || '';
