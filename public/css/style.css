@@ -984,7 +984,8 @@ section {
   padding: 0 1.4rem 1.3rem;
   color: #c4cfdb;
 }
-.faq-answer ul {
+.faq-answer ul,
+.faq-answer ol {
   padding-left: 1.2rem;
   margin: 0 0 1em;
 }

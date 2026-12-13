@@ -117,6 +117,10 @@ test('totals, payment schedule and terms match the 512 TR quote', async () => {
   assert.match(terms, /for example, \$45\.90 on the parts payment/);
   assert.match(terms, /waived for this build/);
   assert.strictEqual(parseTerms(terms).length, 12);
+  // Warranty: free 90 days, optional 1 year at 75% of the parts ($1,311.32 -> $983.49).
+  assert.match(terms, /\*\*Free 90-day warranty:\*\*/);
+  assert.match(terms, /1-year extended warranty \(\$983\.49, 75% of the parts cost\)/);
+  assert.match(terms, /\*\*Misuse\*\* means/);
 
   const bad = await admin('PUT', `/api/admin/quotes/${quote.id}`, { ...tony, sections: [{ name: 'Parts', items: [{ name: 'Thing', qty: 0, unit: 'abc' }] }] });
   assert.strictEqual(bad.status, 400);

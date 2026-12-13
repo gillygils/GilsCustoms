@@ -409,3 +409,27 @@
   color: var(--muted);
   text-decoration: underline;
 }
+
+/* Warranty callout under the payment steps */
+.warranty-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(44, 203, 255, 0.35);
+  border-radius: var(--radius-sm);
+  background: var(--accent-dim);
+}
+.warranty-note .icon {
+  color: var(--accent);
+  flex: none;
+  padding-top: 0.1rem;
+}
+.warranty-note p {
+  margin: 0;
+  color: #c4cfdb;
+}
+.warranty-note strong {
+  color: var(--text);
+}
