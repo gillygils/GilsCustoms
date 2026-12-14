@@ -144,3 +144,31 @@ test('builds gallery: drafts stay private, published builds get a page and a sit
   assert.strictEqual((await admin('DELETE', `/api/admin/builds/${build.id}`)).status, 200);
   assert.strictEqual((await fetch(`${base}/builds/${build.slug}`)).status, 404);
 });
+
+test('build photos can credit whoever took them', async () => {
+  const sharp = require('sharp');
+  const made = (await (await admin('POST', '/api/admin/builds', { title: 'Credit Test Build', status: 'published' })).json()).build;
+  const fd = new FormData();
+  for (const color of ['#2ccbff', '#ff9400']) {
+    const buf = await sharp({ create: { width: 800, height: 600, channels: 3, background: color } }).jpeg().toBuffer();
+    fd.append('images', new Blob([buf], { type: 'image/jpeg' }), 'p.jpg');
+  }
+  const up = await fetch(`${base}/api/admin/builds/${made.id}/images`, { method: 'POST', headers: { Cookie: cookie, Origin: base, 'X-GC-Admin': '1' }, body: fd });
+  const b = (await up.json()).build;
+  const [one, two] = b.images.map((i) => i.file);
+  const saved = await (
+    await admin('PUT', `/api/admin/builds/${b.id}`, { ...b, status: 'published', images: [one, two], credits: { [one]: '@jordan_gti', [two]: 'Sam <b>R.</b>' } })
+  ).json();
+  assert.deepStrictEqual(
+    saved.build.images.map((i) => i.credit),
+    ['@jordan_gti', 'Sam <b>R.</b>']
+  );
+  const html = await (await fetch(`${base}/builds/${b.slug}`)).text();
+  assert.match(html, /<p class="photo-credit" id="gallery-credit">Photo: <a href="https:\/\/www\.instagram\.com\/jordan_gti\/"[^>]*>@jordan_gti<\/a><\/p>/);
+  assert.match(html, /data-credit="Photo: Sam &amp;lt;b&amp;gt;R\.&amp;lt;\/b&amp;gt;"/, 'escaped, never raw HTML');
+  assert.doesNotMatch(html, /<b>R\.<\/b>/);
+  // Saving without credits keeps them.
+  const kept = await (await admin('PUT', `/api/admin/builds/${b.id}`, { ...b, status: 'published', images: [one, two] })).json();
+  assert.strictEqual(kept.build.images[0].credit, '@jordan_gti');
+  await admin('DELETE', `/api/admin/builds/${b.id}`);
+});

@@ -807,3 +807,13 @@
     grid-template-columns: 1fr 1fr 2rem;
   }
 }
+.photo-credit-input {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding: 0.4rem 0.5rem;
+  font-size: 0.78rem;
+  background: var(--surface-2);
+}

@@ -24,6 +24,12 @@
       main.src = link.getAttribute('data-full');
       main.width = Number(link.getAttribute('data-w'));
       main.height = Number(link.getAttribute('data-h'));
+      // Build photos can carry a credit (already escaped on the server).
+      var credit = document.getElementById('gallery-credit');
+      if (credit) {
+        credit.innerHTML = link.getAttribute('data-credit') || '';
+        credit.hidden = !credit.innerHTML;
+      }
       document.querySelectorAll('.gallery-thumbs a').forEach(function (l) {
         l.removeAttribute('aria-current');
       });

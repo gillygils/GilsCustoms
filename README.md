@@ -239,7 +239,7 @@ Quotes are saved in `data/quotes.json`.
 
 ### Build gallery
 
-The editor's **Builds** tab is for write-ups of finished builds: title, vehicle, what you built, date, a short summary, the story, an optional YouTube link and up to 24 photos. **Drafts** are only visible to you (while logged in, the "Preview draft" link shows the page); **Published** builds appear at `/builds` and get their own page at `/builds/<name>`, which is added to the sitemap. A published build keeps its address even if you rename it. Put it in the site menu from the **Pages** tab when you're ready. Builds are stored in `data/builds/`.
+The editor's **Builds** tab is for write-ups of finished builds: title, vehicle, what you built, date, a short summary, the story, an optional YouTube link and up to 24 photos. **Drafts** are only visible to you (while logged in, the "Preview draft" link shows the page); **Published** builds appear at `/builds` and get their own page at `/builds/<name>`, which is added to the sitemap. A published build keeps its address even if you rename it. Each photo has an optional **Credit** box (for photos customers send in): it shows as "Photo: …" under that photo on the build page, and an @handle like `@jordan_gti` links to their Instagram. Put it in the site menu from the **Pages** tab when you're ready. Builds are stored in `data/builds/`.
 
 ### Pages: menu, hidden and password pages
 

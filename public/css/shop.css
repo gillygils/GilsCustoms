@@ -861,3 +861,11 @@
 .build-grid .product-thumb {
   aspect-ratio: 4 / 3;
 }
+.photo-credit {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.photo-credit[hidden] {
+  display: none;
+}

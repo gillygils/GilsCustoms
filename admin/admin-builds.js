@@ -101,6 +101,17 @@
         tools.appendChild(btn);
       });
       li.appendChild(tools);
+      // Who took it, for photos customers send in.
+      var credit = el('input', 'photo-credit-input');
+      credit.placeholder = 'Credit';
+      credit.maxLength = 80;
+      credit.value = img.credit || '';
+      credit.title = 'e.g. Jordan S. or @jordan_gti (an @handle links to their Instagram)';
+      credit.setAttribute('aria-label', 'Photo ' + (i + 1) + ' credit');
+      credit.addEventListener('input', function () {
+        img.credit = credit.value;
+      });
+      li.appendChild(credit);
       grid.appendChild(li);
     });
     var saved = Boolean(current && current.id);
@@ -149,6 +160,10 @@
     if (!isNew) {
       body.images = photos.map(function (p) {
         return p.file;
+      });
+      body.credits = {};
+      photos.forEach(function (p) {
+        body.credits[p.file] = p.credit || '';
       });
     }
     $('b-save').disabled = true;
