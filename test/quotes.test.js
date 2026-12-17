@@ -202,3 +202,54 @@ test('discounts: $ off, % off a section, % off the whole quote', async () => {
   assert.strictEqual((await bad([{ name: 'X', qty: 1, unit: '10' }, { kind: 'discount', name: 'Too big', mode: 'amount', value: '50' }])).status, 400, 'total below zero');
   assert.strictEqual((await bad([{ name: 'X', qty: 1, unit: '10' }, { kind: 'discount', name: '', mode: 'amount', value: '5' }])).status, 400, 'needs a label');
 });
+
+test('a contact form request starts a quote, with its photos', async () => {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries({
+    name: 'Riley Rider',
+    email: 'Riley@Example.com',
+    phone: '253-555-0101',
+    year: '2021',
+    vehicle: 'Yamaha MT-07',
+    service: 'moto',
+    heard: 'Instagram',
+    source: 'Contact page',
+    message: 'Want sequential signals and a halo headlight.',
+    ack: 'yes',
+    started_at: '0',
+  }))
+    fd.append(k, v);
+  fd.append('photos', new Blob([Buffer.from([0xff, 0xd8, 0xff, 0xe0])], { type: 'image/jpeg' }), 'my bike.jpg');
+  const res = await fetch(`${base}/api/contact`, { method: 'POST', body: fd, headers: { Accept: 'application/json', 'CF-Connecting-IP': '203.0.113.77' } });
+  assert.strictEqual(res.status, 200);
+
+  const list = await (await admin('GET', '/api/admin/quotes')).json();
+  assert.strictEqual(list.statuses.request, 'New request');
+  const q = list.quotes.find((x) => x.status === 'request');
+  assert.ok(q, 'a quote was started');
+  assert.deepStrictEqual(q.customer, { name: 'Riley Rider', email: 'riley@example.com', phone: '253-555-0101' });
+  assert.strictEqual(q.title, '2021 Yamaha MT-07: Motorcycle');
+  assert.strictEqual(q.description, 'Want sequential signals and a halo headlight.');
+  assert.deepStrictEqual(
+    q.sections[0].items.map((i) => [i.name, i.unitCents, i.note]),
+    [['Build fee: Motorcycle', 55000, 'Flat build fee']]
+  );
+  assert.strictEqual(q.totals.grandCents, 55000);
+  assert.match(q.notes, /Heard about us: Instagram/);
+  assert.match(q.notes, /Photos: 1/);
+  assert.deepStrictEqual(q.request.photos, ['1-my_bike.jpg']);
+
+  // Its photo opens for you, and only for you.
+  const photo = await admin('GET', `/api/admin/quotes/${q.id}/photos/1-my_bike.jpg`);
+  assert.strictEqual(photo.status, 200);
+  assert.strictEqual(photo.headers.get('cache-control'), 'no-store, private');
+  assert.strictEqual((await fetch(`${base}/api/admin/quotes/${q.id}/photos/1-my_bike.jpg`)).status, 401);
+  assert.strictEqual((await admin('GET', `/api/admin/quotes/${q.id}/photos/..%2F..%2Fquotes.json`)).status, 404);
+
+  // Working on it keeps where it came from; a copy doesn't.
+  const saved = (await (await admin('PUT', `/api/admin/quotes/${q.id}`, { ...q, status: 'draft' })).json()).quote;
+  assert.strictEqual(saved.status, 'draft');
+  assert.strictEqual(saved.request.submissionId, q.request.submissionId);
+  const dup = (await (await admin('POST', `/api/admin/quotes/${q.id}/duplicate`)).json()).quote;
+  assert.strictEqual(dup.request, undefined);
+});

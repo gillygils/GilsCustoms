@@ -287,6 +287,14 @@ app.post('/api/contact', (req, res) => {
       console.error('[contact] could not save submission', e);
     }
 
+    // Start a quote for it in the editor's Quotes tab.
+    let started = null;
+    try {
+      started = quoteDesk.startFromRequest({ ...f, service, submissionId: id, photos: photos.map((p) => p.filename) });
+    } catch (e) {
+      console.error('[contact] could not start a quote', e);
+    }
+
     if (!transporter) {
       console.log(`[contact] saved submission ${id} from ${f.email} (email not configured)`);
       return reply(req, res, 200, "Thanks! We'll get back to you soon.");
@@ -311,12 +319,16 @@ app.post('/api/contact', (req, res) => {
       rows.map(([k, v]) => `${k}: ${v}`).join('\n') +
       `\n\nMessage:\n${f.message}\n\n` +
       (photos.length ? `${photos.length} photo(s) attached.\n` : '') +
+      (started ? `Quote started: ${started.number}. Open it in the editor: ${req.protocol}://${req.get('host')}/admin#quotes\n` : '') +
       `Submission ID: ${id}`;
 
     const html =
       `<table cellpadding="6" style="border-collapse:collapse;font-family:sans-serif">` +
       rows.map(([k, v]) => `<tr><td><b>${escapeHtml(k)}</b></td><td>${escapeHtml(v)}</td></tr>`).join('') +
       `</table><p style="font-family:sans-serif;white-space:pre-wrap">${escapeHtml(f.message)}</p>` +
+      (started
+        ? `<p style="font-family:sans-serif">Quote <b>${escapeHtml(started.number)}</b> was started for this request. <a href="${escapeHtml(`${req.protocol}://${req.get('host')}/admin#quotes`)}">Open it in the editor</a>.</p>`
+        : '') +
       `<p style="font-family:sans-serif;color:#888;font-size:12px">Submission ID: ${id}</p>`;
 
     try {
@@ -518,7 +530,7 @@ const checkout = mountCheckout(app, {
 });
 shop.setCheckout(checkout.checkoutSection);
 const builds = mountBuilds(app, { dataDir: DATA_DIR, auth, shell, escapeHtml, clean });
-mountQuotes(app, { dataDir: DATA_DIR, auth, clean, EMAIL_RE, mail: { transporter, MAIL_TO, MAIL_FROM } });
+const quoteDesk = mountQuotes(app, { dataDir: DATA_DIR, auth, clean, EMAIL_RE, mail: { transporter, MAIL_TO, MAIL_FROM } });
 const reviews = mountReviews(app, {
   getProduct: (id) => shop.store.get(id) || null,
   // A review gets "Verified purchase" if that email has a paid order for the item.

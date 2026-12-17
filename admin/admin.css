@@ -817,3 +817,36 @@
   font-size: 0.78rem;
   background: var(--surface-2);
 }
+
+/* Quote started from a contact form request */
+.q-request {
+  margin: 0.5rem 0 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(255, 181, 71, 0.4);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 181, 71, 0.08);
+}
+.q-request p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.q-request-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.q-request-photos:not(:empty) {
+  margin-top: 0.6rem;
+}
+.q-request-photos img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  display: block;
+}
+.pill.q-request {
+  background: rgba(255, 181, 71, 0.15);
+  color: var(--amber);
+}

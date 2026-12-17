@@ -26,7 +26,17 @@
 
   // ---- List ---------------------------------------------------------------
 
+  // How many contact form requests are waiting, on the Quotes tab.
+  function badge() {
+    var n = quotes.filter(function (q) {
+      return q.status === 'request';
+    }).length;
+    $('quote-count').hidden = !n;
+    $('quote-count').textContent = n;
+  }
+
   function renderList() {
+    badge();
     var list = $('q-list');
     var term = $('q-search').value.trim().toLowerCase();
     list.textContent = '';
@@ -365,6 +375,30 @@
     q.sections.forEach(function (s) {
       box.appendChild(sectionBox(s));
     });
+    // Where it came from: the contact form request and its photos.
+    var reqBox = $('q-request');
+    reqBox.hidden = !q.request;
+    $('q-request-photos').textContent = '';
+    if (q.request) {
+      $('q-request-text').textContent =
+        'Started from a contact form request on ' +
+        new Date(q.request.receivedAt).toLocaleString() +
+        '. Their message is in the description and the details are in Private notes. Set the status to Draft once you start working on it.';
+      q.request.photos.forEach(function (name) {
+        var url = '/api/admin/quotes/' + q.id + '/photos/' + encodeURIComponent(name);
+        var a = el('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.title = name;
+        var img = el('img');
+        img.src = url;
+        img.alt = 'Customer photo';
+        img.loading = 'lazy';
+        a.appendChild(img);
+        $('q-request-photos').appendChild(a);
+      });
+    }
     $('q-email').textContent = q.sentAt ? 'Email again' : 'Email to customer';
     resetDelete();
     totals();
@@ -553,5 +587,6 @@
   document.addEventListener('admin:tab', function (e) {
     if (e.detail === 'quotes' && !loaded) load();
   });
-  if (location.hash === '#quotes') load();
+  // Load right away so the New request count shows on the tab.
+  load();
 })();

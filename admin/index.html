@@ -19,7 +19,7 @@
       <a href="#products" role="tab" id="tab-btn-products">Products</a>
       <a href="#reviews" role="tab" id="tab-btn-reviews">Reviews <span class="count" id="pending-count" hidden></span></a>
       <a href="#orders" role="tab" id="tab-btn-orders">Orders <span class="count" id="order-count" hidden></span></a>
-      <a href="#quotes" role="tab" id="tab-btn-quotes">Quotes</a>
+      <a href="#quotes" role="tab" id="tab-btn-quotes">Quotes <span class="count" id="quote-count" hidden></span></a>
       <a href="#builds" role="tab" id="tab-btn-builds">Builds</a>
       <a href="#pages" role="tab" id="tab-btn-pages">Pages</a>
       <a href="#settings" role="tab" id="tab-btn-settings">Settings</a>
@@ -260,6 +260,11 @@
         <div class="editor-head">
           <h2 id="q-title-head">Quote</h2>
           <select id="q-status" name="status" aria-label="Status"></select>
+        </div>
+
+        <div class="q-request" id="q-request" hidden>
+          <p id="q-request-text"></p>
+          <div class="q-request-photos" id="q-request-photos"></div>
         </div>
 
         <h3>Customer</h3>
